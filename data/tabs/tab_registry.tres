@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TabRegistry" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/tab_registry.gd" id="1"]
+[ext_resource type="Resource" path="res://data/tabs/combat.tres" id="2"]
+[ext_resource type="Resource" path="res://data/tabs/forge.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tabs/enchanting.tres" id="4"]
+[ext_resource type="Resource" path="res://data/tabs/premium.tres" id="5"]
+
+[resource]
+script = ExtResource("1")
+tabs = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")]

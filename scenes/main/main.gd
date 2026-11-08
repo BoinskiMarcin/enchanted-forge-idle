@@ -1,0 +1,88 @@
+extends Control
+## Główna scena: pasek zakładek po lewej + obszar treści.
+## Przyciski budowane są z TabRegistry, więc dodanie zakładki nie wymaga zmian w tym skrypcie.
+
+@export var registry: TabRegistry
+
+@onready var _top_buttons: VBoxContainer = %TopButtons
+@onready var _bottom_buttons: VBoxContainer = %BottomButtons
+@onready var _content: Control = %TabContent
+
+var _button_group := ButtonGroup.new()
+var _tab_instances: Dictionary = {}  # id -> Control
+var _current_id: StringName = &""
+
+
+func _ready() -> void:
+	if registry == null:
+		push_error("Main: brak przypisanego TabRegistry.")
+		return
+	_build_buttons()
+	var first := _first_tab_id()
+	if first != &"":
+		_open_tab(first)
+
+
+func _build_buttons() -> void:
+	for def in registry.tabs:
+		var tab := def as TabDefinition
+		if tab == null:
+			continue
+		var button := Button.new()
+		button.text = tab.title
+		button.icon = tab.icon
+		button.toggle_mode = true
+		button.button_group = _button_group
+		button.custom_minimum_size = Vector2(0, 48)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.pressed.connect(_open_tab.bind(tab.id))
+		var target := _bottom_buttons if tab.at_bottom else _top_buttons
+		target.add_child(button)
+		button.set_meta("tab_id", tab.id)
+
+
+func _first_tab_id() -> StringName:
+	for def in registry.tabs:
+		var tab := def as TabDefinition
+		if tab != null and not tab.at_bottom:
+			return tab.id
+	return &""
+
+
+func _find_definition(id: StringName) -> TabDefinition:
+	for def in registry.tabs:
+		var tab := def as TabDefinition
+		if tab != null and tab.id == id:
+			return tab
+	return null
+
+
+func _open_tab(id: StringName) -> void:
+	if id == _current_id:
+		return
+	var definition := _find_definition(id)
+	if definition == null or definition.scene == null:
+		push_error("Main: zakładka '%s' nie ma sceny." % id)
+		return
+
+	# Zakładki tworzymy raz i tylko ukrywamy/pokazujemy.
+	# Dzięki temu np. walka może działać dalej w tle po przełączeniu na kuźnię.
+	if not _tab_instances.has(id):
+		var instance := definition.scene.instantiate() as Control
+		_content.add_child(instance)
+		instance.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_tab_instances[id] = instance
+
+	for key in _tab_instances:
+		(_tab_instances[key] as Control).visible = (key == id)
+
+	_current_id = id
+	_sync_button_state(id)
+
+
+func _sync_button_state(id: StringName) -> void:
+	for container in [_top_buttons, _bottom_buttons]:
+		for child in container.get_children():
+			var button := child as Button
+			if button != null and button.get_meta("tab_id", &"") == id:
+				button.set_pressed_no_signal(true)
