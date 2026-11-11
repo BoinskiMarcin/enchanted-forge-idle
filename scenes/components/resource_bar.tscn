@@ -4,7 +4,6 @@
 
 [node name="ResourceBar" type="HBoxContainer"]
 custom_minimum_size = Vector2(0, 32)
-theme_override_constants/separation = 24
 script = ExtResource("1")
 
 [node name="Materials" type="HFlowContainer" parent="."]
@@ -13,8 +12,3 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 4
-
-[node name="Schematics" type="HBoxContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 8

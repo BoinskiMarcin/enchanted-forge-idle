@@ -11,6 +11,5 @@ display_name = "Forest"
 monster = ExtResource("2")
 boss = ExtResource("3")
 base_loot = {
-"copper_ore": 3,
-"leather": 2
+"copper_ore": 3
 }

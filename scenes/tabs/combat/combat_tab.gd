@@ -83,7 +83,11 @@ func _on_level_changed(_level: int) -> void:
 
 
 func _on_level_demoted(_from_level: int, to_level: int, reason: StringName) -> void:
-	var why := tr("Defeated too many times in a row.") if reason == &"deaths" else tr("Time ran out.")
+	var why := ""
+	match reason:
+		&"deaths": why = tr("Defeated too many times in a row.")
+		&"boss_death": why = tr("The boss defeated you.")
+		_: why = tr("Time ran out.")
 	_demotion_note = "%s\n%s" % [why, tr("Moved back to level %d.") % to_level]
 
 

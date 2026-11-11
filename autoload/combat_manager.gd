@@ -6,6 +6,8 @@ extends Node
 ##   FIGHTING – obie strony atakują według szybkości ataku
 ##   PAUSED   – przerwa po zabiciu potwora / śmierci gracza / porażce z bossem,
 ##              potem automatycznie rusza nowa walka
+## HP gracza przenosi się między potworami (brak regeneracji). Pełne HP wraca dopiero
+## po śmierci, porażce z bossem, zmianie poziomu lub zmianie ekwipunku.
 
 enum State { PAUSED, FIGHTING }
 
@@ -39,7 +41,7 @@ func _process(delta: float) -> void:
 		State.PAUSED:
 			_pause_left -= delta
 			if _pause_left <= 0.0:
-				_begin_fight()
+				_begin_fight(_last_pause_reason != &"killed")
 		State.FIGHTING:
 			_process_fight(minf(delta, GameConfig.combat.max_frame_step))
 
@@ -56,7 +58,9 @@ func request_snapshot() -> void:
 
 # ---------- Przebieg walki ----------
 
-func _begin_fight() -> void:
+## reset_player = true: gracz startuje z pełnym HP (nowy Combatant).
+## false: ten sam gracz idzie dalej z obecnym HP – po zabiciu potwora nie ma regeneracji.
+func _begin_fight(reset_player: bool = true) -> void:
 	var cfg := GameConfig.combat
 	var level := GameState.current_level
 	is_boss_fight = LevelScaling.is_boss_level(level, cfg)
@@ -68,7 +72,8 @@ func _begin_fight() -> void:
 		_pause_left = 1.0
 		return
 
-	player = Combatant.new(StatCalculator.player_stats(cfg))
+	if reset_player or player == null:
+		player = Combatant.new(StatCalculator.player_stats(cfg))
 	monster = Combatant.new(LevelScaling.monster_stats(level, cfg, is_boss_fight))
 	boss_time_left = cfg.boss_time_limit
 	state = State.FIGHTING
@@ -126,6 +131,13 @@ func _on_monster_killed() -> void:
 
 func _on_player_died() -> void:
 	var cfg := GameConfig.combat
+	if is_boss_fight:
+		# Przegrana z bossem zawsze cofa o poziom, bez czekania na licznik śmierci.
+		EventBus.player_died.emit(consecutive_deaths)
+		EventBus.boss_failed.emit(GameState.current_level)
+		_demote(&"boss_death")
+		_start_pause(&"died")
+		return
 	consecutive_deaths += 1
 	EventBus.player_died.emit(consecutive_deaths)
 	if consecutive_deaths >= cfg.deaths_before_demotion:
