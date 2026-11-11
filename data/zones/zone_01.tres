@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ZoneDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/zone_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/monsters/goblin.tres" id="2"]
+[ext_resource type="Resource" path="res://data/monsters/wolf.tres" id="3"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_king.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = "zone_01"
+display_name = "Las"
+monsters = [ExtResource("2"), ExtResource("3")]
+boss = ExtResource("4")

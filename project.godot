@@ -15,6 +15,13 @@ run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+EventBus="*uid://ngr8mftpciuf"
+GameConfig="*uid://drdgr3mosbai0"
+GameState="*uid://qxl0d6h3lceq"
+CombatManager="*uid://dtared0wo116p"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
