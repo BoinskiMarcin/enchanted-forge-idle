@@ -1,14 +1,10 @@
 class_name MonsterDefinition
 extends Resource
-## Wartości BAZOWE potwora (poziom 1). Skalowanie z poziomem liczy LevelScaling.
+## Potwór to tylko nazwa i grafika. Statystyki (HP, obrażenia, szybkość ataku) są wspólne
+## i pochodzą z CombatConfig, skalowane poziomem (patrz LevelScaling).
 
-@export var id: String
+## Nazwa po angielsku (klucz tłumaczenia).
 @export var display_name: String
-## Opcjonalna grafika. Bez niej UI pokazuje kolorowy placeholder (tint).
 @export var texture: Texture2D
-@export var tint: Color = Color.WHITE
-@export var base_hp: float = 20.0
-@export var base_damage: float = 2.0
-@export var base_attack_speed: float = 1.0
-## id materiału -> ilość na poziomie 1 (skalowana mnożnikiem lootu).
-@export var base_loot: Dictionary = {}
+## Kolor zastępczy pokazywany, dopóki nie ma grafiki.
+@export var placeholder_color: Color = Color.WHITE

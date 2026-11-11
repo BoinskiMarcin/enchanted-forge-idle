@@ -18,4 +18,4 @@ grow_vertical = 2
 
 [node name="Title" type="Label" parent="Center"]
 layout_mode = 2
-text = "Kuźnia"
+text = "Forge"

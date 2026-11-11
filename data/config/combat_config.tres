@@ -1,29 +1,28 @@
-[gd_resource type="Resource" script_class="CombatConfig" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CombatConfig" format=3 uid="uid://do2u571eap5yd"]
 
-[ext_resource type="Script" path="res://scripts/resources/combat_config.gd" id="1"]
+[ext_resource type="Script" uid="uid://dsd52xj54jqko" path="res://scripts/resources/combat_config.gd" id="1"]
 [ext_resource type="Resource" path="res://data/zones/zone_01.tres" id="2"]
+[ext_resource type="Resource" path="res://data/zones/zone_02.tres" id="3"]
+[ext_resource type="Resource" path="res://data/materials/copper_ore.tres" id="4"]
+[ext_resource type="Resource" path="res://data/materials/leather.tres" id="5"]
+[ext_resource type="Resource" path="res://data/schematics/sword.tres" id="6"]
+[ext_resource type="Resource" path="res://data/schematics/shield.tres" id="7"]
+[ext_resource type="Resource" path="res://data/schematics/helmet.tres" id="8"]
+[ext_resource type="Resource" path="res://data/schematics/armor.tres" id="9"]
+[ext_resource type="Resource" path="res://data/schematics/pants.tres" id="10"]
+[ext_resource type="Resource" path="res://data/schematics/boots.tres" id="11"]
+[ext_resource type="Resource" path="res://data/schematics/amulet.tres" id="12"]
+[ext_resource type="Resource" path="res://data/schematics/ring.tres" id="13"]
 
 [resource]
 script = ExtResource("1")
-player_base_hp = 100.0
-player_base_damage = 5.0
-player_base_attack_speed = 1.0
-hp_multiplier = 1.08
-damage_multiplier = 1.06
-loot_multiplier = 1.08
-levels_per_zone = 10
-boss_hp_factor = 5.0
-boss_damage_factor = 1.5
-boss_loot_factor = 5.0
-boss_time_limit = 30.0
-auto_progress_enters_boss = false
-pause_seconds = 2.0
-deaths_before_demotion = 3
-max_frame_step = 0.25
+player_base_damage = 20.0
 schematic_unlocks = {
 2: PackedStringArray("sword", "shield"),
 5: PackedStringArray("helmet", "armor"),
 8: PackedStringArray("pants", "boots"),
 12: PackedStringArray("amulet", "ring")
 }
-zones = [ExtResource("2")]
+zones = [ExtResource("2"), ExtResource("3")]
+materials = [ExtResource("4"), ExtResource("5")]
+schematics = [ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")]

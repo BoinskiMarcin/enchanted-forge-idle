@@ -13,6 +13,7 @@ var state: State = State.PAUSED
 var player: Combatant
 var monster: Combatant
 var monster_def: MonsterDefinition
+var zone_def: ZoneDefinition
 var is_boss_fight: bool = false
 var boss_time_left: float = 0.0
 
@@ -59,16 +60,16 @@ func _begin_fight() -> void:
 	var cfg := GameConfig.combat
 	var level := GameState.current_level
 	is_boss_fight = LevelScaling.is_boss_level(level, cfg)
-	var zone := cfg.get_zone(LevelScaling.zone_index(level, cfg))
-	monster_def = _pick_monster(zone)
+	zone_def = cfg.get_zone(LevelScaling.zone_index(level, cfg))
+	monster_def = _pick_monster(zone_def)
 	if monster_def == null:
-		push_error("CombatManager: brak potwora/strefy dla poziomu %d (sprawdź combat_config.tres)." % level)
+		push_error("CombatManager: no monster/zone for level %d (check combat_config.tres)." % level)
 		state = State.PAUSED
 		_pause_left = 1.0
 		return
 
 	player = Combatant.new(StatCalculator.player_stats(cfg))
-	monster = Combatant.new(LevelScaling.monster_stats(monster_def, level, cfg, is_boss_fight))
+	monster = Combatant.new(LevelScaling.monster_stats(level, cfg, is_boss_fight))
 	boss_time_left = cfg.boss_time_limit
 	state = State.FIGHTING
 	EventBus.fight_started.emit(_build_info())
@@ -107,7 +108,7 @@ func _on_monster_killed() -> void:
 	var level := GameState.current_level
 	consecutive_deaths = 0
 
-	var loot := LevelScaling.loot_for(monster_def, level, cfg, is_boss_fight)
+	var loot := LevelScaling.loot_for(zone_def, level, cfg, is_boss_fight)
 	for id in loot:
 		GameState.add_material(id, loot[id])
 
@@ -193,14 +194,11 @@ func _on_equipment_changed() -> void:
 
 # ---------- Pomocnicze ----------
 
+## Poziomy X1-X9 to potwór strefy, poziom X0 to boss strefy.
 func _pick_monster(zone: ZoneDefinition) -> MonsterDefinition:
 	if zone == null:
 		return null
-	if is_boss_fight:
-		return zone.boss
-	if zone.monsters.is_empty():
-		return null
-	return zone.monsters.pick_random() as MonsterDefinition
+	return zone.boss if is_boss_fight else zone.monster
 
 
 func _build_info() -> Dictionary:
@@ -211,7 +209,7 @@ func _build_info() -> Dictionary:
 		"zone_index": LevelScaling.zone_index(level, cfg),
 		"is_boss": is_boss_fight,
 		"monster_name": monster_def.display_name,
-		"monster_tint": monster_def.tint,
+		"monster_tint": monster_def.placeholder_color,
 		"monster_texture": monster_def.texture,
 		"player_hp": player.hp,
 		"player_max_hp": player.max_hp,

@@ -8,6 +8,11 @@ extends Resource
 @export var player_base_damage: float = 5.0
 @export var player_base_attack_speed: float = 1.0 ## ataków na sekundę
 
+@export_group("Potwory (bazowe statystyki na poziomie 1, wspólne dla wszystkich)")
+@export var monster_base_hp: float = 20.0
+@export var monster_base_damage: float = 2.0
+@export var monster_base_attack_speed: float = 1.0 ## ataków na sekundę
+
 @export_group("Skalowanie poziomów: mnożnik^(poziom-1)")
 @export var hp_multiplier: float = 1.08
 @export var damage_multiplier: float = 1.06
@@ -32,12 +37,31 @@ extends Resource
 ## poziom -> lista id schematów odblokowywanych za zabicie potwora na tym poziomie
 @export var schematic_unlocks: Dictionary = {}
 
-@export_group("Strefy")
-## Lista ZoneDefinition. Strefa o indeksie większym niż lista używa ostatniej z listy.
+@export_group("Zawartość")
+## Lista ZoneDefinition w kolejności stref. Strefa o indeksie większym niż lista używa ostatniej z listy.
 @export var zones: Array = []
+## Wszystkie materiały i schematy (nazwy, ikony do wyświetlania).
+@export var materials: Array = []
+@export var schematics: Array = []
 
 
 func get_zone(zone_index: int) -> ZoneDefinition:
 	if zones.is_empty():
 		return null
 	return zones[mini(zone_index, zones.size() - 1)] as ZoneDefinition
+
+
+func get_material(id: String) -> MaterialDefinition:
+	for entry in materials:
+		var def := entry as MaterialDefinition
+		if def != null and def.id == id:
+			return def
+	return null
+
+
+func get_schematic(id: String) -> SchematicDefinition:
+	for entry in schematics:
+		var def := entry as SchematicDefinition
+		if def != null and def.id == id:
+			return def
+	return null

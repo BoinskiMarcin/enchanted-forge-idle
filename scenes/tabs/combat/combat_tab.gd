@@ -1,8 +1,7 @@
 extends Control
 ## UI zakładki Walka. Bez własnej logiki – wyświetla to, o czym informuje EventBus,
 ## a przyciski zmieniają tylko GameState.
-
-const LOG_LINES := 6
+## Teksty: źródłem jest angielski; wszystkie napisy z liczbami idą przez tr().
 
 @onready var _prev_button: Button = %PrevButton
 @onready var _next_button: Button = %NextButton
@@ -18,6 +17,7 @@ const LOG_LINES := 6
 
 @onready var _monster_name_label: Label = %MonsterNameLabel
 @onready var _monster_portrait: ColorRect = %MonsterPortrait
+@onready var _monster_sprite: TextureRect = %MonsterSprite
 @onready var _monster_hp_bar: ProgressBar = %MonsterHpBar
 @onready var _monster_hp_label: Label = %MonsterHpLabel
 @onready var _monster_stats_label: Label = %MonsterStatsLabel
@@ -27,11 +27,8 @@ const LOG_LINES := 6
 @onready var _boss_timer_label: Label = %BossTimerLabel
 @onready var _boss_timer_bar: ProgressBar = %BossTimerBar
 
-@onready var _materials_label: Label = %MaterialsLabel
-@onready var _schematics_label: Label = %SchematicsLabel
-@onready var _log_label: Label = %LogLabel
-
-var _log_lines: PackedStringArray = []
+## Dopisek o cofnięciu poziomu, pokazywany w statusie razem z przerwą po porażce.
+var _demotion_note: String = ""
 
 
 func _ready() -> void:
@@ -49,16 +46,9 @@ func _ready() -> void:
 	EventBus.damage_dealt.connect(_on_damage_dealt)
 	EventBus.boss_time_changed.connect(_on_boss_time_changed)
 	EventBus.fight_paused.connect(_on_fight_paused)
-	EventBus.monster_killed.connect(_on_monster_killed)
-	EventBus.player_died.connect(_on_player_died)
-	EventBus.boss_failed.connect(_on_boss_failed)
 	EventBus.deaths_changed.connect(_on_deaths_changed)
-	EventBus.materials_changed.connect(_on_materials_changed)
-	EventBus.schematic_unlocked.connect(_on_schematic_unlocked)
 
 	_refresh_level()
-	_refresh_materials()
-	_refresh_schematics()
 	CombatManager.request_snapshot()
 
 
@@ -68,10 +58,10 @@ func _refresh_level() -> void:
 	var cfg := GameConfig.combat
 	var level := GameState.current_level
 	var is_boss := LevelScaling.is_boss_level(level, cfg)
-	var text := "Poziom %d  ·  Strefa %d  ·  najwyższy %d" % [
+	var text := tr("Level %d  ·  Zone %d  ·  Best %d") % [
 		level, LevelScaling.zone_index(level, cfg) + 1, GameState.highest_unlocked_level]
 	if is_boss:
-		text += "  ·  BOSS"
+		text += "  ·  " + tr("BOSS")
 	_level_label.text = text
 
 	_prev_button.disabled = level <= 1
@@ -79,7 +69,7 @@ func _refresh_level() -> void:
 
 	var boss_level := LevelScaling.next_boss_level(level, cfg)
 	_boss_button.visible = not is_boss
-	_boss_button.text = "Walcz z bossem (poz. %d)" % boss_level
+	_boss_button.text = tr("Fight boss (level %d)") % boss_level
 	_boss_button.disabled = GameState.highest_unlocked_level < boss_level
 
 
@@ -92,16 +82,18 @@ func _on_level_changed(_level: int) -> void:
 	_refresh_level()
 
 
-func _on_level_demoted(from_level: int, to_level: int, reason: StringName) -> void:
-	var why := "3 śmierci z rzędu" if reason == &"deaths" else "przekroczono czas bossa"
-	_add_log("Cofnięcie z poziomu %d na %d (%s)." % [from_level, to_level, why])
+func _on_level_demoted(_from_level: int, to_level: int, reason: StringName) -> void:
+	var why := tr("Defeated too many times in a row.") if reason == &"deaths" else tr("Time ran out.")
+	_demotion_note = "%s\n%s" % [why, tr("Moved back to level %d.") % to_level]
 
 
 # ---------- Walka ----------
 
 func _on_fight_started(info: Dictionary) -> void:
-	_monster_name_label.text = info["monster_name"] + (" (BOSS)" if info["is_boss"] else "")
-	_monster_portrait.color = info["monster_tint"]
+	_demotion_note = ""
+	var monster_name := tr(info["monster_name"])
+	_monster_name_label.text = tr("%s (BOSS)") % monster_name if info["is_boss"] else monster_name
+	_set_monster_visual(info["monster_texture"], info["monster_tint"])
 	_player_stats_label.text = _format_stats(info["player_damage"], info["player_attack_speed"])
 	_monster_stats_label.text = _format_stats(info["monster_damage"], info["monster_attack_speed"])
 	_set_hp(true, info["player_hp"], info["player_max_hp"])
@@ -110,6 +102,12 @@ func _on_fight_started(info: Dictionary) -> void:
 	if info["is_boss"]:
 		_on_boss_time_changed(info["boss_time_left"], info["boss_time_limit"])
 	_status_label.text = ""
+
+
+## Grafika potwora, a dopóki jej nie ma – kolorowy placeholder.
+func _set_monster_visual(texture: Texture2D, tint: Color) -> void:
+	_monster_sprite.texture = texture
+	_monster_portrait.color = tint if texture == null else Color.TRANSPARENT
 
 
 func _on_hp_changed(is_player: bool, hp: float, max_hp: float) -> void:
@@ -131,72 +129,27 @@ func _on_damage_dealt(to_player: bool, _amount: float) -> void:
 
 
 func _on_boss_time_changed(time_left: float, time_limit: float) -> void:
-	_boss_timer_label.text = "Boss: %.0f s" % ceilf(time_left)
+	_boss_timer_label.text = tr("Boss: %d s") % ceili(time_left)
 	_boss_timer_bar.value = time_left / time_limit if time_limit > 0.0 else 0.0
 
 
 func _on_fight_paused(reason: StringName, duration: float) -> void:
+	var seconds := ceili(duration)
+	var text := ""
 	match reason:
 		&"killed":
-			_status_label.text = "Potwór pokonany!\nNastępny za %.0f s" % duration
+			text = tr("Monster defeated!") + "\n" + tr("Next one in %d s") % seconds
 		&"died":
-			_status_label.text = "Zginąłeś!\nPowrót do walki za %.0f s" % duration
+			text = tr("You died!") + "\n" + tr("Back to the fight in %d s") % seconds
 		&"boss_timeout":
-			_status_label.text = "Boss był za szybki!\nPowrót za %.0f s" % duration
+			text = tr("The boss was too strong!") + "\n" + tr("Back to the fight in %d s") % seconds
+	if not _demotion_note.is_empty():
+		text += "\n\n" + _demotion_note
+	_status_label.text = text
 
 
 func _on_deaths_changed(count: int, limit: int) -> void:
-	_deaths_label.text = "Śmierci z rzędu: %d/%d" % [count, limit]
-
-
-# ---------- Log i zasoby ----------
-
-func _on_monster_killed(level: int, loot: Dictionary) -> void:
-	var parts: PackedStringArray = []
-	for id in loot:
-		parts.append("%d× %s" % [loot[id], id])
-	_add_log("Poziom %d: potwór pokonany (+%s)." % [level, ", ".join(parts)])
-
-
-func _on_player_died(count: int) -> void:
-	_add_log("Zginąłeś (%d z rzędu)." % count)
-
-
-func _on_boss_failed(level: int) -> void:
-	_add_log("Boss poziomu %d: przekroczono czas." % level)
-
-
-func _on_schematic_unlocked(id: String) -> void:
-	_add_log("Odblokowano schemat: %s!" % id)
-	_refresh_schematics()
-
-
-func _on_materials_changed(_id: String, _amount: int) -> void:
-	_refresh_materials()
-
-
-func _refresh_materials() -> void:
-	if GameState.materials.is_empty():
-		_materials_label.text = "Materiały: –"
-		return
-	var parts: PackedStringArray = []
-	for id in GameState.materials:
-		parts.append("%s: %s" % [id, NumberFormat.short(float(GameState.materials[id]))])
-	_materials_label.text = "Materiały:  " + "   ".join(parts)
-
-
-func _refresh_schematics() -> void:
-	if GameState.unlocked_schematics.is_empty():
-		_schematics_label.text = "Schematy: –"
-		return
-	_schematics_label.text = "Schematy:  " + ", ".join(PackedStringArray(GameState.unlocked_schematics.keys()))
-
-
-func _add_log(line: String) -> void:
-	_log_lines.append(line)
-	while _log_lines.size() > LOG_LINES:
-		_log_lines.remove_at(0)
-	_log_label.text = "\n".join(_log_lines)
+	_deaths_label.text = tr("Deaths in a row: %d/%d") % [count, limit]
 
 
 func _format_stats(damage: float, attack_speed: float) -> String:

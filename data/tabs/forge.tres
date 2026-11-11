@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1")
 id = &"forge"
-title = "Kuźnia"
+title = "Forge"
 scene = ExtResource("2")
 at_bottom = false

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SchematicDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/schematic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "amulet"
+display_name = "Amulet"
+placeholder_color = Color(0.3, 0.75, 0.6, 1)

@@ -28,24 +28,27 @@ static func scaled(base: float, multiplier: float, level: int) -> float:
 	return base * pow(multiplier, level - 1)
 
 
-static func monster_stats(def: MonsterDefinition, level: int, cfg: CombatConfig, is_boss: bool) -> Dictionary:
-	var hp := scaled(def.base_hp, cfg.hp_multiplier, level)
-	var damage := scaled(def.base_damage, cfg.damage_multiplier, level)
+## Statystyki potwora zależą tylko od poziomu i konfiguracji (nie od tego, który to potwór).
+static func monster_stats(level: int, cfg: CombatConfig, is_boss: bool) -> Dictionary:
+	var hp := scaled(cfg.monster_base_hp, cfg.hp_multiplier, level)
+	var damage := scaled(cfg.monster_base_damage, cfg.damage_multiplier, level)
 	if is_boss:
 		hp *= cfg.boss_hp_factor
 		damage *= cfg.boss_damage_factor
 	return {
 		"max_hp": hp,
 		"damage": damage,
-		"attack_speed": def.base_attack_speed,
+		"attack_speed": cfg.monster_base_attack_speed,
 	}
 
 
-## id materiału -> ilość (int, minimum 1 za każdy materiał z definicji).
-static func loot_for(def: MonsterDefinition, level: int, cfg: CombatConfig, is_boss: bool) -> Dictionary:
+## id materiału -> ilość (int, minimum 1 za każdy materiał strefy).
+static func loot_for(zone: ZoneDefinition, level: int, cfg: CombatConfig, is_boss: bool) -> Dictionary:
 	var result := {}
+	if zone == null:
+		return result
 	var factor := cfg.boss_loot_factor if is_boss else 1.0
-	for id in def.base_loot:
-		var amount := scaled(float(def.base_loot[id]), cfg.loot_multiplier, level) * factor
+	for id in zone.base_loot:
+		var amount := scaled(float(zone.base_loot[id]), cfg.loot_multiplier, level) * factor
 		result[str(id)] = maxi(1, roundi(amount))
 	return result

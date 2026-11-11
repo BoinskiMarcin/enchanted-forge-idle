@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/tabs/combat/combat_tab.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="2"]
 
 [node name="CombatTab" type="Control"]
 layout_mode = 3
@@ -40,7 +41,7 @@ text = "◀"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
-text = "Poziom 1"
+text = "Level 1"
 horizontal_alignment = 1
 
 [node name="NextButton" type="Button" parent="Margin/Layout/TopBar"]
@@ -51,7 +52,7 @@ text = "▶"
 [node name="BossButton" type="Button" parent="Margin/Layout/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Walcz z bossem"
+text = "Fight boss"
 
 [node name="Spacer" type="Control" parent="Margin/Layout/TopBar"]
 layout_mode = 2
@@ -60,7 +61,7 @@ size_flags_horizontal = 3
 [node name="DeathsLabel" type="Label" parent="Margin/Layout/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Śmierci: 0/3"
+text = "Deaths in a row: 0/3"
 
 [node name="AutoCheck" type="CheckButton" parent="Margin/Layout/TopBar"]
 unique_name_in_owner = true
@@ -81,7 +82,7 @@ alignment = 1
 
 [node name="PlayerNameLabel" type="Label" parent="Margin/Layout/Arena/PlayerPanel"]
 layout_mode = 2
-text = "Gracz"
+text = "Player"
 horizontal_alignment = 1
 
 [node name="PlayerPortrait" type="ColorRect" parent="Margin/Layout/Arena/PlayerPanel"]
@@ -158,7 +159,7 @@ alignment = 1
 [node name="MonsterNameLabel" type="Label" parent="Margin/Layout/Arena/MonsterPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Potwór"
+text = "Monster"
 horizontal_alignment = 1
 
 [node name="MonsterPortrait" type="ColorRect" parent="Margin/Layout/Arena/MonsterPanel"]
@@ -166,6 +167,18 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
 color = Color(0.45, 0.72, 0.3, 1)
+
+[node name="MonsterSprite" type="TextureRect" parent="Margin/Layout/Arena/MonsterPanel/MonsterPortrait"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="MonsterHpBar" type="ProgressBar" parent="Margin/Layout/Arena/MonsterPanel"]
 unique_name_in_owner = true
@@ -188,31 +201,5 @@ layout_mode = 2
 text = "DMG 2 · 1.0/s"
 horizontal_alignment = 1
 
-[node name="InfoPanel" type="PanelContainer" parent="Margin/Layout"]
+[node name="ResourceBar" parent="Margin/Layout" instance=ExtResource("2")]
 layout_mode = 2
-
-[node name="InfoMargin" type="MarginContainer" parent="Margin/Layout/InfoPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
-
-[node name="InfoLayout" type="VBoxContainer" parent="Margin/Layout/InfoPanel/InfoMargin"]
-layout_mode = 2
-
-[node name="MaterialsLabel" type="Label" parent="Margin/Layout/InfoPanel/InfoMargin/InfoLayout"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Materiały: –"
-
-[node name="SchematicsLabel" type="Label" parent="Margin/Layout/InfoPanel/InfoMargin/InfoLayout"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Schematy: –"
-
-[node name="LogLabel" type="Label" parent="Margin/Layout/InfoPanel/InfoMargin/InfoLayout"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 90)
-layout_mode = 2
-autowrap_mode = 3

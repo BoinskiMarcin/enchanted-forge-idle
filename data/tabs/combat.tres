@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1")
 id = &"combat"
-title = "Walka"
+title = "Combat"
 scene = ExtResource("2")
 at_bottom = false

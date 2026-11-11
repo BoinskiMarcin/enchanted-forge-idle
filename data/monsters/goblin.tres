@@ -1,15 +1,8 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://bd562u4wkbick"]
 
-[ext_resource type="Script" path="res://scripts/resources/monster_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://tbovhxs4b5q6" path="res://scripts/resources/monster_definition.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-id = "goblin"
 display_name = "Goblin"
-tint = Color(0.45, 0.72, 0.3, 1)
-base_hp = 20.0
-base_damage = 2.0
-base_attack_speed = 1.0
-base_loot = {
-"copper_ore": 3
-}
+placeholder_color = Color(0.45, 0.72, 0.3, 1)

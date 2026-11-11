@@ -1,10 +1,11 @@
 class_name ZoneDefinition
 extends Resource
-## Strefa = levels_per_zone kolejnych poziomów. Wskazuje potwory i bossa.
+## Strefa = levels_per_zone kolejnych poziomów (domyślnie 10).
+## Poziomy X1-X9 to `monster`, poziom X0 to `boss`. Każda strefa ma własną parę.
 
 @export var id: String
 @export var display_name: String
-## Zwykłe potwory strefy (MonsterDefinition). Nietypowana tablica, bo tak ładuje się
-## bez problemów z ręcznie edytowanych plików .tres.
-@export var monsters: Array = []
+@export var monster: MonsterDefinition
 @export var boss: MonsterDefinition
+## id materiału -> ilość na poziomie 1 (skalowana mnożnikiem lootu, boss dodatkowo mnożnikiem bossa).
+@export var base_loot: Dictionary = {}

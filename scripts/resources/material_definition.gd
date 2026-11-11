@@ -1,0 +1,10 @@
+class_name MaterialDefinition
+extends Resource
+## Materiał z potworów (crafting, enchanting). W grze to tylko liczba w GameState.
+
+@export var id: String
+## Nazwa po angielsku (klucz tłumaczenia).
+@export var display_name: String
+@export var icon: Texture2D
+## Kolor kwadratu pokazywanego, dopóki nie ma ikony.
+@export var placeholder_color: Color = Color.GRAY

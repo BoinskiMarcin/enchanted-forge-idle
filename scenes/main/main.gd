@@ -15,7 +15,7 @@ var _current_id: StringName = &""
 
 func _ready() -> void:
 	if registry == null:
-		push_error("Main: brak przypisanego TabRegistry.")
+		push_error("Main: no TabRegistry assigned.")
 		return
 	_build_buttons()
 	var first := _first_tab_id()
@@ -62,7 +62,7 @@ func _open_tab(id: StringName) -> void:
 		return
 	var definition := _find_definition(id)
 	if definition == null or definition.scene == null:
-		push_error("Main: zakładka '%s' nie ma sceny." % id)
+		push_error("Main: tab '%s' has no scene." % id)
 		return
 
 	# Zakładki tworzymy raz i tylko ukrywamy/pokazujemy.
