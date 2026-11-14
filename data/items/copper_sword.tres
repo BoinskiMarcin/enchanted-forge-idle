@@ -1,16 +1,13 @@
-[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://8fqcgk3ll8b0"]
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
 
-[ext_resource type="Script" uid="uid://bmo6piy5rdjt2" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/item_definition.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 id = "copper_sword"
 display_name = "Copper Sword"
 type = "sword"
+material_id = "copper_ore"
 placeholder_color = Color(0.85, 0.5, 0.25, 1)
-stats = {
-"attack_speed": 1.2,
-"damage_max": 12.0,
-"damage_min": 7.0
-}
+stats = {"damage_min": 7.0, "damage_max": 12.0, "attack_speed": 1.2}
 unscaled_stats = PackedStringArray("attack_speed")

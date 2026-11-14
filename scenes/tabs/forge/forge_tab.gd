@@ -12,6 +12,7 @@ const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 
 @onready var _locked_label: Label = %LockedLabel
 @onready var _upgrade_body: Control = %UpgradeBody
+@onready var _upgrade_footer: Control = %UpgradeFooter
 @onready var _selected_label: Label = %SelectedLabel
 @onready var _details: Control = %Details
 @onready var _now_label: Label = %NowLabel
@@ -129,6 +130,7 @@ func _refresh_upgrade() -> void:
 	var unlocked := UpgradeSystem.is_unlocked()
 	_locked_label.visible = not unlocked
 	_upgrade_body.visible = unlocked
+	_upgrade_footer.visible = unlocked
 	if not unlocked:
 		_locked_label.text = tr("Upgrading unlocks after defeating a monster on level %d.") % UpgradeSystem.unlock_level()
 		return
@@ -137,6 +139,8 @@ func _refresh_upgrade() -> void:
 	if inst == null:
 		_selected_label.text = tr("Select an item from your backpack to upgrade it.")
 		_details.visible = false
+		_upgrade_button.disabled = true
+		_hint_label.text = ""
 		return
 
 	_selected_label.text = ItemStats.display_name(inst)
