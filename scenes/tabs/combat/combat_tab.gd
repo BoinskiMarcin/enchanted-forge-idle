@@ -44,6 +44,7 @@ func _ready() -> void:
 	EventBus.fight_started.connect(_on_fight_started)
 	EventBus.hp_changed.connect(_on_hp_changed)
 	EventBus.damage_dealt.connect(_on_damage_dealt)
+	EventBus.attack_blocked.connect(_on_attack_blocked)
 	EventBus.boss_time_changed.connect(_on_boss_time_changed)
 	EventBus.fight_paused.connect(_on_fight_paused)
 	EventBus.deaths_changed.connect(_on_deaths_changed)
@@ -98,8 +99,9 @@ func _on_fight_started(info: Dictionary) -> void:
 	var monster_name := tr(info["monster_name"])
 	_monster_name_label.text = tr("%s (BOSS)") % monster_name if info["is_boss"] else monster_name
 	_set_monster_visual(info["monster_texture"], info["monster_tint"])
-	_player_stats_label.text = _format_stats(info["player_damage"], info["player_attack_speed"])
-	_monster_stats_label.text = _format_stats(info["monster_damage"], info["monster_attack_speed"])
+	_player_stats_label.text = _format_player_stats(info)
+	_monster_stats_label.text = _format_stats(
+		info["monster_damage_min"], info["monster_damage_max"], info["monster_attack_speed"])
 	_set_hp(true, info["player_hp"], info["player_max_hp"])
 	_set_hp(false, info["monster_hp"], info["monster_max_hp"])
 	_boss_timer_box.visible = info["is_boss"]
@@ -132,6 +134,12 @@ func _on_damage_dealt(to_player: bool, _amount: float) -> void:
 	create_tween().tween_property(portrait, "modulate", Color.WHITE, 0.15)
 
 
+func _on_attack_blocked(to_player: bool) -> void:
+	var portrait := _player_portrait if to_player else _monster_portrait
+	portrait.modulate = Color(0.6, 0.8, 2.0)
+	create_tween().tween_property(portrait, "modulate", Color.WHITE, 0.15)
+
+
 func _on_boss_time_changed(time_left: float, time_limit: float) -> void:
 	_boss_timer_label.text = tr("Boss: %d s") % ceili(time_left)
 	_boss_timer_bar.value = time_left / time_limit if time_limit > 0.0 else 0.0
@@ -156,5 +164,23 @@ func _on_deaths_changed(count: int, limit: int) -> void:
 	_deaths_label.text = tr("Deaths in a row: %d/%d") % [count, limit]
 
 
-func _format_stats(damage: float, attack_speed: float) -> String:
-	return "DMG %s · %.2f/s" % [NumberFormat.short(damage), attack_speed]
+func _format_stats(damage_min: float, damage_max: float, attack_speed: float) -> String:
+	var damage := NumberFormat.short(damage_min)
+	if damage_max > damage_min:
+		damage += "–" + NumberFormat.short(damage_max)
+	return "DMG %s · %.2f/s" % [damage, attack_speed]
+
+
+## Druga linia (pancerz, blok, regeneracja) pojawia się tylko, gdy gracz ma takie statystyki.
+func _format_player_stats(info: Dictionary) -> String:
+	var text := _format_stats(info["player_damage_min"], info["player_damage_max"], info["player_attack_speed"])
+	var extra := PackedStringArray()
+	if info["player_armor"] > 0.0:
+		extra.append(tr("Armor") + " " + NumberFormat.short(info["player_armor"]))
+	if info["player_block"] > 0.0:
+		extra.append(tr("Block") + " %d%%" % roundi(info["player_block"] * 100.0))
+	if info["player_regen"] > 0.0:
+		extra.append(tr("Regen") + " " + NumberFormat.short(info["player_regen"]) + "/s")
+	if not extra.is_empty():
+		text += "\n" + " · ".join(extra)
+	return text

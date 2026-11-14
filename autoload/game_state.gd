@@ -14,6 +14,20 @@ var materials: Dictionary = {} ## id (String) -> ilość (int)
 
 # --- Odblokowania ---
 var unlocked_schematics: Dictionary = {} ## id (String) -> true
+var unlocked_features: Dictionary = {} ## id (String) -> true, np. "upgrading"
+
+# --- Ekwipunek (operacje: InventorySystem; tu tylko stan) ---
+var items: Dictionary = {} ## uid (int) -> ItemInstance
+var next_item_uid: int = 1
+var equipment: Dictionary = {} ## slot (String) -> uid (int); brak klucza = pusty slot
+var backpack: Array = [] ## uid (int) albo 0 = pusty slot; długość = pojemność plecaka
+## Który slot pierścienia zostanie nadpisany jako następny (0 = ring_1, 1 = ring_2).
+var ring_swap_index: int = 0
+
+
+func _ready() -> void:
+	backpack.resize(GameConfig.items.backpack_capacity())
+	backpack.fill(0)
 
 
 # ---------- Poziomy ----------
@@ -86,3 +100,24 @@ func unlock_schematic(id: String) -> bool:
 	unlocked_schematics[id] = true
 	EventBus.schematic_unlocked.emit(id)
 	return true
+
+
+# ---------- Funkcje odblokowywane za poziom ----------
+
+func has_feature(id: String) -> bool:
+	return unlocked_features.has(id)
+
+
+## Zwraca true, jeśli funkcja została odblokowana teraz.
+func unlock_feature(id: String) -> bool:
+	if unlocked_features.has(id):
+		return false
+	unlocked_features[id] = true
+	EventBus.feature_unlocked.emit(id)
+	return true
+
+
+# ---------- Przedmioty ----------
+
+func get_item(uid: int) -> ItemInstance:
+	return items.get(uid)

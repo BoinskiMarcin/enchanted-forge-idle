@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1"]
 [ext_resource type="Resource" path="res://data/tabs/tab_registry.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/components/inventory_bar.tscn" id="4"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -49,8 +51,24 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="TabContent" type="Control" parent="Layout"]
+[node name="RightColumn" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="TabContent" type="Control" parent="Layout/RightColumn"]
 unique_name_in_owner = true
 clip_contents = true
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BottomPanel" type="VBoxContainer" parent="Layout/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ResourceBar" parent="Layout/RightColumn/BottomPanel" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="InventoryBar" parent="Layout/RightColumn/BottomPanel" instance=ExtResource("4")]
+layout_mode = 2

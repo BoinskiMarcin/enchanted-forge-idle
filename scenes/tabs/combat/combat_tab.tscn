@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scenes/tabs/combat/combat_tab.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="2"]
 
 [node name="CombatTab" type="Control"]
 layout_mode = 3
@@ -200,6 +199,3 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "DMG 2 · 1.0/s"
 horizontal_alignment = 1
-
-[node name="ResourceBar" parent="Margin/Layout" instance=ExtResource("2")]
-layout_mode = 2

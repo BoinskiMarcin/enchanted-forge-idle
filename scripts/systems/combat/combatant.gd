@@ -2,20 +2,31 @@ class_name Combatant
 extends RefCounted
 ## Jedna strona walki (gracz lub potwór). Nie zna UI ani EventBus –
 ## tylko liczy HP i własny cooldown ataku.
+## Statystyki: max_hp, damage_min, damage_max, attack_speed oraz opcjonalnie
+## armor, block_chance (ułamek) i hp_regen (HP/s).
 
 var max_hp: float
 var hp: float
-var damage: float
+var damage_min: float
+var damage_max: float
 var attack_speed: float
+var armor: float
+var block_chance: float
+var hp_regen: float
 
 var _cooldown: float
+var _rng := RandomNumberGenerator.new()
 
 
 func _init(stats: Dictionary) -> void:
 	max_hp = stats["max_hp"]
 	hp = max_hp
-	damage = stats["damage"]
+	damage_min = stats["damage_min"]
+	damage_max = maxf(stats["damage_max"], damage_min)
 	attack_speed = maxf(stats["attack_speed"], 0.01)
+	armor = stats.get("armor", 0.0)
+	block_chance = stats.get("block_chance", 0.0)
+	hp_regen = stats.get("hp_regen", 0.0)
 	_cooldown = 1.0 / attack_speed ## pierwszy atak po pełnym cyklu
 
 
@@ -23,8 +34,21 @@ func is_alive() -> bool:
 	return hp > 0.0
 
 
+func average_damage() -> float:
+	return (damage_min + damage_max) * 0.5
+
+
+## Losuje obrażenia pojedynczego ataku z widełek.
+func roll_damage() -> float:
+	return _rng.randf_range(damage_min, damage_max) if damage_max > damage_min else damage_min
+
+
 func take_damage(amount: float) -> void:
 	hp = maxf(hp - amount, 0.0)
+
+
+func heal(amount: float) -> void:
+	hp = minf(hp + amount, max_hp)
 
 
 ## Dolicza czas i zwraca, ile ataków ma teraz nastąpić.

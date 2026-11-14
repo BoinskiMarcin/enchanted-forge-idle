@@ -8,3 +8,5 @@ extends Resource
 @export var icon: Texture2D
 ## Kolor kwadratu pokazywanego, dopóki nie ma ikony.
 @export var placeholder_color: Color = Color.GRAY
+## Mnożnik kosztu craftingu przedmiotów z tego materiału (lepsze materiały = drożej).
+@export var item_cost_factor: float = 1.0

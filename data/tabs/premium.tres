@@ -9,3 +9,4 @@ id = &"premium"
 title = "Premium"
 scene = ExtResource("2")
 at_bottom = true
+show_inventory = false

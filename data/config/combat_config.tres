@@ -34,6 +34,12 @@ auto_progress_enters_boss = false
 pause_seconds = 2.0
 deaths_before_demotion = 3
 max_frame_step = 0.25
+armor_constant = 5.0
+max_armor_reduction = 0.9
+max_block_chance = 0.75
+feature_unlocks = {
+15: PackedStringArray("upgrading")
+}
 schematic_unlocks = {
 2: PackedStringArray("sword", "shield"),
 5: PackedStringArray("helmet", "armor"),

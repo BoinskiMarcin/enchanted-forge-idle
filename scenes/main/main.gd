@@ -7,6 +7,8 @@ extends Control
 @onready var _top_buttons: VBoxContainer = %TopButtons
 @onready var _bottom_buttons: VBoxContainer = %BottomButtons
 @onready var _content: Control = %TabContent
+## Pasek materiałów i ekwipunku; zakładki z show_inventory = false (np. Premium) go chowają.
+@onready var _bottom_panel: Control = %BottomPanel
 
 var _button_group := ButtonGroup.new()
 var _tab_instances: Dictionary = {}  # id -> Control
@@ -77,7 +79,10 @@ func _open_tab(id: StringName) -> void:
 		(_tab_instances[key] as Control).visible = (key == id)
 
 	_current_id = id
+	_bottom_panel.visible = definition.show_inventory
 	_sync_button_state(id)
+	# Zaznaczenia przedmiotów są osobne dla każdej zakładki, więc zmiana zakładki je czyści.
+	EventBus.active_tab_changed.emit(id)
 
 
 func _sync_button_state(id: StringName) -> void:

@@ -33,9 +33,18 @@ extends Resource
 @export var deaths_before_demotion: int = 3
 @export var max_frame_step: float = 0.25 ## ochrona przed lagiem (maks. krok czasu na klatkę)
 
-@export_group("Schematy")
+@export_group("Pancerz i blok")
+## Redukcja obrażeń = pancerz / (pancerz + stała * obrażenia trafienia), jak w Path of Exile.
+@export var armor_constant: float = 5.0
+@export var max_armor_reduction: float = 0.9
+## Blok całkowicie anuluje trafienie.
+@export var max_block_chance: float = 0.75
+
+@export_group("Schematy i odblokowania")
 ## poziom -> lista id schematów odblokowywanych za zabicie potwora na tym poziomie
 @export var schematic_unlocks: Dictionary = {}
+## poziom -> lista id funkcji (np. "upgrading") odblokowywanych za zabicie potwora na tym poziomie
+@export var feature_unlocks: Dictionary = {}
 
 @export_group("Zawartość")
 ## Lista ZoneDefinition w kolejności stref. Strefa o indeksie większym niż lista używa ostatniej z listy.

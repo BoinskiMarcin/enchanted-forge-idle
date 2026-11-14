@@ -6,8 +6,9 @@ extends Node
 ##   FIGHTING – obie strony atakują według szybkości ataku
 ##   PAUSED   – przerwa po zabiciu potwora / śmierci gracza / porażce z bossem,
 ##              potem automatycznie rusza nowa walka
-## HP gracza przenosi się między potworami (brak regeneracji). Pełne HP wraca dopiero
-## po śmierci, porażce z bossem, zmianie poziomu lub zmianie ekwipunku.
+## HP gracza przenosi się między potworami (bez automatycznego leczenia). Pełne HP wraca
+## po śmierci, porażce z bossem, zmianie poziomu lub zmianie ekwipunku. Poza tym leczy
+## tylko regeneracja z przedmiotów (ciągła, także w przerwach).
 
 enum State { PAUSED, FIGHTING }
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_regenerate_player(minf(delta, GameConfig.combat.max_frame_step))
 	match state:
 		State.PAUSED:
 			_pause_left -= delta
@@ -89,23 +91,40 @@ func _process_fight(step: float) -> void:
 
 	# Gracz atakuje pierwszy; zabity potwór już nie oddaje w tej klatce.
 	for i in player.advance(step):
-		monster.take_damage(player.damage)
-		EventBus.damage_dealt.emit(false, player.damage)
-		EventBus.hp_changed.emit(false, monster.hp, monster.max_hp)
+		_resolve_hit(player, monster, false)
 		if not monster.is_alive():
 			_on_monster_killed()
 			return
 
 	for i in monster.advance(step):
-		player.take_damage(monster.damage)
-		EventBus.damage_dealt.emit(true, monster.damage)
-		EventBus.hp_changed.emit(true, player.hp, player.max_hp)
+		_resolve_hit(monster, player, true)
 		if not player.is_alive():
 			_on_player_died()
 			return
 
 	if is_boss_fight and boss_time_left <= 0.0:
 		_on_boss_timeout()
+
+
+## Jedno trafienie: blok (całkowite anulowanie) albo obrażenia zredukowane pancerzem obrońcy.
+func _resolve_hit(attacker: Combatant, defender: Combatant, defender_is_player: bool) -> void:
+	var cfg := GameConfig.combat
+	var block := DamageCalc.effective_block_chance(defender.block_chance, cfg)
+	if block > 0.0 and randf() < block:
+		EventBus.attack_blocked.emit(defender_is_player)
+		return
+	var amount := DamageCalc.mitigated(attacker.roll_damage(), defender.armor, cfg)
+	defender.take_damage(amount)
+	EventBus.damage_dealt.emit(defender_is_player, amount)
+	EventBus.hp_changed.emit(defender_is_player, defender.hp, defender.max_hp)
+
+
+## Regeneracja gracza działa cały czas: w walce i w przerwach (ale nie po śmierci).
+func _regenerate_player(step: float) -> void:
+	if player == null or not player.is_alive() or player.hp_regen <= 0.0 or player.hp >= player.max_hp:
+		return
+	player.heal(player.hp_regen * step)
+	EventBus.hp_changed.emit(true, player.hp, player.max_hp)
 
 
 func _on_monster_killed() -> void:
@@ -121,6 +140,10 @@ func _on_monster_killed() -> void:
 	if cfg.schematic_unlocks.has(level):
 		for schematic_id in cfg.schematic_unlocks[level]:
 			GameState.unlock_schematic(str(schematic_id))
+	# Funkcje (np. ulepszanie) też odblokowuje zabicie potwora na danym poziomie.
+	if cfg.feature_unlocks.has(level):
+		for feature_id in cfg.feature_unlocks[level]:
+			GameState.unlock_feature(str(feature_id))
 
 	EventBus.monster_killed.emit(level, loot)
 
@@ -225,11 +248,16 @@ func _build_info() -> Dictionary:
 		"monster_texture": monster_def.texture,
 		"player_hp": player.hp,
 		"player_max_hp": player.max_hp,
-		"player_damage": player.damage,
+		"player_damage_min": player.damage_min,
+		"player_damage_max": player.damage_max,
 		"player_attack_speed": player.attack_speed,
+		"player_armor": player.armor,
+		"player_block": player.block_chance,
+		"player_regen": player.hp_regen,
 		"monster_hp": monster.hp,
 		"monster_max_hp": monster.max_hp,
-		"monster_damage": monster.damage,
+		"monster_damage_min": monster.damage_min,
+		"monster_damage_max": monster.damage_max,
 		"monster_attack_speed": monster.attack_speed,
 		"boss_time_left": boss_time_left,
 		"boss_time_limit": cfg.boss_time_limit,

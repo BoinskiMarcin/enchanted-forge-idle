@@ -37,7 +37,8 @@ static func monster_stats(level: int, cfg: CombatConfig, is_boss: bool) -> Dicti
 		damage *= cfg.boss_damage_factor
 	return {
 		"max_hp": hp,
-		"damage": damage,
+		"damage_min": damage,
+		"damage_max": damage,
 		"attack_speed": cfg.monster_base_attack_speed,
 	}
 

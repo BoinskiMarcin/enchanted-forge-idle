@@ -1,0 +1,41 @@
+class_name ItemConfig
+extends Resource
+## Liczby balansu ekwipunku, craftingu i ulepszania w jednym miejscu.
+## Edytowane w Inspektorze: data/config/item_config.tres
+
+@export_group("Plecak")
+@export var backpack_columns: int = 10
+@export var backpack_rows: int = 4
+
+@export_group("Crafting")
+## typ przedmiotu -> koszt na +0 w materiale przedmiotu (przed współczynnikiem materiału).
+@export var craft_base_costs: Dictionary = {}
+
+@export_group("Ulepszanie")
+@export var max_upgrade_level: int = 10
+## Bonus do statystyk bazowych za każdy poziom (addytywnie: +10 = +100%).
+@export var upgrade_bonus_per_level: float = 0.1
+## Koszt ulepszenia = koszt craftingu * factor * multiplier^(aktualny poziom ulepszenia).
+@export var upgrade_cost_factor: float = 0.5
+@export var upgrade_cost_multiplier: float = 1.3
+## Szansa sukcesu przy próbie ulepszenia Z danego poziomu (indeks = poziom: +0->+1, +1->+2...).
+@export var upgrade_success_chances: PackedFloat32Array = PackedFloat32Array([1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1])
+## Od tego poziomu nieudane ulepszenie może obniżyć poziom o 1.
+@export var downgrade_from_level: int = 7
+@export var downgrade_chance: float = 0.5
+
+@export_group("Zawartość")
+## Wszystkie definicje przedmiotów (ItemDefinition).
+@export var items: Array = []
+
+
+func backpack_capacity() -> int:
+	return backpack_columns * backpack_rows
+
+
+func get_item(id: String) -> ItemDefinition:
+	for entry in items:
+		var def := entry as ItemDefinition
+		if def != null and def.id == id:
+			return def
+	return null

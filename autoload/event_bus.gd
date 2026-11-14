@@ -40,6 +40,33 @@ signal materials_changed(id: String, amount: int)
 @warning_ignore("unused_signal")
 signal schematic_unlocked(id: String)
 
-# --- Ekwipunek (na przyszłość; walka resetuje się po tym sygnale) ---
+@warning_ignore("unused_signal")
+signal feature_unlocked(id: String)
+
+# --- Ekwipunek ---
+## Zmienił się zestaw ZAŁOŻONYCH przedmiotów. Walka resetuje się po tym sygnale.
 @warning_ignore("unused_signal")
 signal equipment_changed()
+## Zmieniło się cokolwiek w plecaku lub slotach (UI odświeża sloty).
+@warning_ignore("unused_signal")
+signal inventory_changed()
+## Zmienił się konkretny przedmiot (np. poziom ulepszenia).
+@warning_ignore("unused_signal")
+signal item_changed(uid: int)
+@warning_ignore("unused_signal")
+signal item_crafted(uid: int)
+## result: &"success", &"failed" lub &"downgraded"
+@warning_ignore("unused_signal")
+signal item_upgraded(uid: int, result: StringName, new_level: int)
+## Komunikat dla gracza o nieudanej operacji (&"backpack_full", &"wrong_slot").
+@warning_ignore("unused_signal")
+signal inventory_notice(code: StringName)
+
+# --- Interfejs ---
+@warning_ignore("unused_signal")
+signal active_tab_changed(id: StringName)
+## Gracz kliknął przedmiot na pasku ekwipunku (0 = zaznaczenie wyczyszczone).
+@warning_ignore("unused_signal")
+signal item_selected(uid: int)
+@warning_ignore("unused_signal")
+signal attack_blocked(to_player: bool)

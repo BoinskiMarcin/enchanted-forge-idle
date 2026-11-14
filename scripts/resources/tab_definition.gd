@@ -9,3 +9,5 @@ extends Resource
 @export var scene: PackedScene
 ## true = przycisk ląduje na dole paska (np. zakładka premium).
 @export var at_bottom: bool = false
+## false = pasek materiałów i ekwipunku na dole jest ukryty na tej zakładce (np. Premium).
+@export var show_inventory: bool = true
