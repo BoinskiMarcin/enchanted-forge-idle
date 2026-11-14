@@ -38,10 +38,11 @@ text = "◀"
 
 [node name="LevelLabel" type="Label" parent="Margin/Layout/TopBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 0)
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 text = "Level 1"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="NextButton" type="Button" parent="Margin/Layout/TopBar"]
 unique_name_in_owner = true
