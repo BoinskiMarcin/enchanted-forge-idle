@@ -22,6 +22,15 @@ GameConfig="*uid://drdgr3mosbai0"
 GameState="*uid://qxl0d6h3lceq"
 CombatManager="*uid://dtared0wo116p"
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
@@ -29,11 +38,3 @@ CombatManager="*uid://dtared0wo116p"
 [rendering]
 
 rendering_device/driver.windows="d3d12"
-
-[display]
-window/size/viewport_width=1280
-window/size/viewport_height=720
-window/size/window_width_override=1600
-window/size/window_height_override=900
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"

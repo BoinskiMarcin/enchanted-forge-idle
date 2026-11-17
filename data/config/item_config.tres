@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="ItemConfig" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="ItemConfig" format=3 uid="uid://cgjby4rht5en8"]
 
-[ext_resource type="Script" path="res://scripts/resources/item_config.gd" id="1"]
-[ext_resource type="Resource" path="res://data/items/copper_sword.tres" id="2"]
+[ext_resource type="Script" uid="uid://cca5riox6l81j" path="res://scripts/resources/item_config.gd" id="1"]
+[ext_resource type="Resource" uid="uid://cdjea7masexx7" path="res://data/items/copper_sword.tres" id="2"]
 [ext_resource type="Resource" path="res://data/items/copper_shield.tres" id="3"]
 [ext_resource type="Resource" path="res://data/items/copper_helmet.tres" id="4"]
 [ext_resource type="Resource" path="res://data/items/copper_armor.tres" id="5"]
@@ -12,23 +12,15 @@
 
 [resource]
 script = ExtResource("1")
-backpack_columns = 10
-backpack_rows = 4
 craft_base_costs = {
-"sword": 30,
-"shield": 25,
-"helmet": 20,
-"armor": 40,
-"pants": 30,
-"boots": 20,
 "amulet": 45,
-"ring": 35
+"armor": 40,
+"boots": 20,
+"helmet": 20,
+"pants": 30,
+"ring": 35,
+"shield": 25,
+"sword": 30
 }
-max_upgrade_level = 10
-upgrade_bonus_per_level = 0.1
-upgrade_cost_factor = 0.5
-upgrade_cost_multiplier = 1.3
 upgrade_success_chances = PackedFloat32Array(1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1)
-downgrade_from_level = 7
-downgrade_chance = 0.5
 items = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")]
