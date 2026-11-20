@@ -44,11 +44,12 @@ func refresh() -> void:
 		# Pusty slot założony podpowiada, co do niego pasuje; pusty slot plecaka nie ma tooltipa.
 		tooltip_text = tr(hint_type.capitalize()) if hint_type != "" else ""
 		return
-	_swatch.visible = def.icon == null
+	var icon := def.get_icon()
+	_swatch.visible = icon == null
 	_swatch.color = def.placeholder_color
-	_icon.visible = def.icon != null
-	_icon.texture = def.icon
-	_type_label.text = def.type.left(2).to_upper() if def.icon == null else ""
+	_icon.visible = icon != null
+	_icon.texture = icon
+	_type_label.text = def.type.left(2).to_upper() if icon == null else ""
 	_type_label.modulate = Color(0, 0, 0, 0.6)
 	_level_label.visible = inst.upgrade_level > 0
 	_level_label.text = "+%d" % inst.upgrade_level
@@ -88,10 +89,20 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	if uid == 0:
 		return null
 	var inst := GameState.get_item(uid)
-	var preview := ColorRect.new()
+	var def := inst.get_definition()
+	var preview: Control
+	if def.get_icon() != null:
+		var tex := TextureRect.new()
+		tex.texture = def.get_icon()
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		preview = tex
+	else:
+		var rect := ColorRect.new()
+		rect.color = def.placeholder_color
+		preview = rect
 	preview.custom_minimum_size = Vector2(36, 36)
 	preview.size = Vector2(36, 36)
-	preview.color = inst.get_definition().placeholder_color
 	preview.modulate = Color(1, 1, 1, 0.8)
 	set_drag_preview(preview)
 	return {"type": "inventory_item", "ref": ref}

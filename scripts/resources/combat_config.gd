@@ -7,6 +7,9 @@ extends Resource
 @export var player_base_hp: float = 100.0
 @export var player_base_damage: float = 5.0
 @export var player_base_attack_speed: float = 1.0 ## ataków na sekundę
+## Grafika gracza (opcjonalna – bez niej niebieski placeholder).
+@export var player_texture: Texture2D
+@export var player_placeholder_color: Color = Color(0.3, 0.5, 0.85)
 
 @export_group("Potwory (bazowe statystyki na poziomie 1, wspólne dla wszystkich)")
 @export var monster_base_hp: float = 20.0
@@ -74,3 +77,7 @@ func get_schematic(id: String) -> SchematicDefinition:
 		if def != null and def.id == id:
 			return def
 	return null
+
+
+func get_player_texture() -> Texture2D:
+	return player_texture

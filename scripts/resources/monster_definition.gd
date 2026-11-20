@@ -5,6 +5,11 @@ extends Resource
 
 ## Nazwa po angielsku (klucz tłumaczenia).
 @export var display_name: String
+## Grafika. Opcjonalna – bez niej kolorowy placeholder.
 @export var texture: Texture2D
 ## Kolor zastępczy pokazywany, dopóki nie ma grafiki.
 @export var placeholder_color: Color = Color.WHITE
+
+
+func get_texture() -> Texture2D:
+	return texture

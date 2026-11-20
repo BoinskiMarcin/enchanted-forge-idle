@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="TabDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="TabDefinition" format=3 uid="uid://dh2trtpvk78qi"]
 
-[ext_resource type="Script" path="res://scripts/resources/tab_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://b53lc0lkqfi75" path="res://scripts/resources/tab_definition.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/tabs/premium/premium_tab.tscn" id="2"]
 
 [resource]

@@ -1,8 +1,10 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://bil4ro7vu5f24"]
 
-[ext_resource type="Script" path="res://scripts/resources/monster_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://tbovhxs4b5q6" path="res://scripts/resources/monster_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c5pe3u7221pxe" path="res://assets/monsters/wolf.png" id="2_xqu5j"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Wolf"
+texture = ExtResource("2_xqu5j")
 placeholder_color = Color(0.55, 0.55, 0.62, 1)

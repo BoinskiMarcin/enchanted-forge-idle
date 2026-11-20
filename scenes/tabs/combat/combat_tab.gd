@@ -10,7 +10,9 @@ extends Control
 @onready var _deaths_label: Label = %DeathsLabel
 @onready var _auto_check: CheckButton = %AutoCheck
 
+@onready var _background: TextureRect = %Background
 @onready var _player_portrait: ColorRect = %PlayerPortrait
+@onready var _player_sprite: TextureRect = %PlayerSprite
 @onready var _player_hp_bar: ProgressBar = %PlayerHpBar
 @onready var _player_hp_label: Label = %PlayerHpLabel
 @onready var _player_stats_label: Label = %PlayerStatsLabel
@@ -99,6 +101,8 @@ func _on_fight_started(info: Dictionary) -> void:
 	var monster_name := tr(info["monster_name"])
 	_monster_name_label.text = tr("%s (BOSS)") % monster_name if info["is_boss"] else monster_name
 	_set_monster_visual(info["monster_texture"], info["monster_tint"])
+	_set_player_visual(info["player_texture"], info["player_tint"])
+	_background.texture = info["zone_background"]
 	_player_stats_label.text = _format_player_stats(info)
 	_monster_stats_label.text = _format_stats(
 		info["monster_damage_min"], info["monster_damage_max"], info["monster_attack_speed"])
@@ -114,6 +118,12 @@ func _on_fight_started(info: Dictionary) -> void:
 func _set_monster_visual(texture: Texture2D, tint: Color) -> void:
 	_monster_sprite.texture = texture
 	_monster_portrait.color = tint if texture == null else Color.TRANSPARENT
+
+
+## Grafika gracza, a dopóki jej nie ma – kolorowy placeholder.
+func _set_player_visual(texture: Texture2D, tint: Color) -> void:
+	_player_sprite.texture = texture
+	_player_portrait.color = tint if texture == null else Color.TRANSPARENT
 
 
 func _on_hp_changed(is_player: bool, hp: float, max_hp: float) -> void:

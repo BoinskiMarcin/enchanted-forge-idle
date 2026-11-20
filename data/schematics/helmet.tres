@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="SchematicDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SchematicDefinition" format=3 uid="uid://cqbeuka3s28va"]
 
-[ext_resource type="Script" path="res://scripts/resources/schematic_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://c6weg3cct0y4c" path="res://scripts/resources/schematic_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://blcot700frvms" path="res://assets/items/helmets/copper-helmet.png" id="1_gmy42"]
 
 [resource]
 script = ExtResource("1")
 id = "helmet"
 display_name = "Helmet"
+icon = ExtResource("1_gmy42")
 placeholder_color = Color(0.6, 0.65, 0.7, 1)

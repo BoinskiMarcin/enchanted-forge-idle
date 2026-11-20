@@ -1,12 +1,16 @@
-[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://bsa24celet451"]
 
-[ext_resource type="Script" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://bmo6piy5rdjt2" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://ckdtcdsrcysfy" path="res://assets/items/pants/copper-pants.png" id="1_8iyok"]
 
 [resource]
 script = ExtResource("1")
 id = "copper_pants"
 display_name = "Copper Pants"
 type = "pants"
-material_id = "copper_ore"
+icon = ExtResource("1_8iyok")
 placeholder_color = Color(0.75, 0.45, 0.3, 1)
-stats = {"armor": 4.0}
+stats = {
+"armor": 4.0
+}
+unscaled_stats = null

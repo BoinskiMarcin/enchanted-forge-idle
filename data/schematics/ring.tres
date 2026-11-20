@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="SchematicDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SchematicDefinition" format=3 uid="uid://bc6lgnrl1hrc3"]
 
-[ext_resource type="Script" path="res://scripts/resources/schematic_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://c6weg3cct0y4c" path="res://scripts/resources/schematic_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c4tibjf7kbrod" path="res://assets/items/jewellery/copper-ring.png" id="1_cm84t"]
 
 [resource]
 script = ExtResource("1")
 id = "ring"
 display_name = "Ring"
+icon = ExtResource("1_cm84t")
 placeholder_color = Color(0.9, 0.75, 0.2, 1)

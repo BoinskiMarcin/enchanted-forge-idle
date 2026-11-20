@@ -1,12 +1,16 @@
-[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://bagws5l1hbhxf"]
 
-[ext_resource type="Script" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://bmo6piy5rdjt2" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://blcot700frvms" path="res://assets/items/helmets/copper-helmet.png" id="1_o7ylk"]
 
 [resource]
 script = ExtResource("1")
 id = "copper_helmet"
 display_name = "Copper Helmet"
 type = "helmet"
-material_id = "copper_ore"
+icon = ExtResource("1_o7ylk")
 placeholder_color = Color(0.9, 0.55, 0.3, 1)
-stats = {"armor": 3.0}
+stats = {
+"armor": 3.0
+}
+unscaled_stats = null

@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="ZoneDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ZoneDefinition" format=3 uid="uid://b8hrbiqdekrn"]
 
-[ext_resource type="Script" path="res://scripts/resources/zone_definition.gd" id="1"]
-[ext_resource type="Resource" path="res://data/monsters/wolf.tres" id="2"]
-[ext_resource type="Resource" path="res://data/monsters/alpha_wolf.tres" id="3"]
+[ext_resource type="Script" uid="uid://cihh5ncfc5q6r" path="res://scripts/resources/zone_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dyvw3lopbbucu" path="res://assets/scenes/forest.png" id="1_kfor8"]
+[ext_resource type="Resource" uid="uid://bil4ro7vu5f24" path="res://data/monsters/wolf.tres" id="2"]
+[ext_resource type="Resource" uid="uid://bxr6ip2xyrpgf" path="res://data/monsters/alpha_wolf.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
 id = "zone_02"
 display_name = "Highlands"
+background = ExtResource("1_kfor8")
 monster = ExtResource("2")
 boss = ExtResource("3")
 base_loot = {

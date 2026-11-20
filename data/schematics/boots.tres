@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="SchematicDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SchematicDefinition" format=3 uid="uid://2ua5nd7p1upb"]
 
-[ext_resource type="Script" path="res://scripts/resources/schematic_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://c6weg3cct0y4c" path="res://scripts/resources/schematic_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bhcodkwx3fccp" path="res://assets/items/boots/copper-boots.png" id="1_vwmcp"]
 
 [resource]
 script = ExtResource("1")
 id = "boots"
 display_name = "Boots"
+icon = ExtResource("1_vwmcp")
 placeholder_color = Color(0.55, 0.35, 0.25, 1)

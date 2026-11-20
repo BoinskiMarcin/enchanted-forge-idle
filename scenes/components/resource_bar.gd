@@ -24,7 +24,7 @@ func _set_material(id: String, amount: int) -> void:
 		chip = CHIP_SCENE.instantiate()
 		_materials.add_child(chip)
 		chip.setup(
-			def.icon if def else null,
+			def.get_icon() if def else null,
 			def.placeholder_color if def else Color.GRAY,
 			tr(def.display_name) if def else id)
 		_material_chips[id] = chip

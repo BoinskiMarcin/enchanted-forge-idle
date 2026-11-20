@@ -12,6 +12,7 @@ extends Resource
 @export var type: String
 ## Materiał, z którego jest zrobiony. W nim płaci się za crafting i ulepszanie.
 @export var material_id: String = "copper_ore"
+## Ikona. Opcjonalna – bez niej kolorowy placeholder.
 @export var icon: Texture2D
 @export var placeholder_color: Color = Color.GRAY
 
@@ -21,3 +22,7 @@ extends Resource
 @export var stats: Dictionary = {}
 ## Statystyki, które NIE rosną z ulepszeniami (np. szybkość ataku miecza).
 @export var unscaled_stats: PackedStringArray = PackedStringArray()
+
+
+func get_icon() -> Texture2D:
+	return icon

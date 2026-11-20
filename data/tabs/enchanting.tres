@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="TabDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="TabDefinition" format=3 uid="uid://wgvir0yy4005"]
 
-[ext_resource type="Script" path="res://scripts/resources/tab_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://b53lc0lkqfi75" path="res://scripts/resources/tab_definition.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/tabs/enchanting/enchanting_tab.tscn" id="2"]
 
 [resource]
@@ -8,4 +8,3 @@ script = ExtResource("1")
 id = &"enchanting"
 title = "Enchanting"
 scene = ExtResource("2")
-at_bottom = false

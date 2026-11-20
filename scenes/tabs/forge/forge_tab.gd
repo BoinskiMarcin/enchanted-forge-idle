@@ -65,10 +65,19 @@ func _rebuild_craft_list(craftable: Array[ItemDefinition]) -> void:
 		row.add_theme_constant_override("separation", 12)
 		_craft_list.add_child(row)
 
-		var swatch := ColorRect.new()
-		swatch.custom_minimum_size = Vector2(28, 28)
-		swatch.color = def.placeholder_color
-		row.add_child(swatch)
+		var icon := def.get_icon()
+		if icon != null:
+			var picture := TextureRect.new()
+			picture.texture = icon
+			picture.custom_minimum_size = Vector2(28, 28)
+			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			row.add_child(picture)
+		else:
+			var swatch := ColorRect.new()
+			swatch.custom_minimum_size = Vector2(28, 28)
+			swatch.color = def.placeholder_color
+			row.add_child(swatch)
 
 		var name_label := Label.new()
 		name_label.text = tr(def.display_name)
@@ -197,7 +206,7 @@ func _add_cost_chip(parent: Control, material_id: String, amount: int) -> Contro
 	parent.add_child(chip)
 	var def := GameConfig.combat.get_material(material_id)
 	chip.call("setup",
-		def.icon if def else null,
+		def.get_icon() if def else null,
 		def.placeholder_color if def else Color.GRAY,
 		tr(def.display_name) if def else material_id,
 		NumberFormat.short(float(amount)))

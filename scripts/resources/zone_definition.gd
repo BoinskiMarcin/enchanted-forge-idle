@@ -5,7 +5,13 @@ extends Resource
 
 @export var id: String
 @export var display_name: String
+## Tło areny walki (opcjonalne).
+@export var background: Texture2D
 @export var monster: MonsterDefinition
 @export var boss: MonsterDefinition
 ## id materiału -> ilość na poziomie 1 (skalowana mnożnikiem lootu, boss dodatkowo mnożnikiem bossa).
 @export var base_loot: Dictionary = {}
+
+
+func get_background() -> Texture2D:
+	return background

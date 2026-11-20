@@ -1,12 +1,16 @@
-[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://eflxuh3khxy8"]
 
-[ext_resource type="Script" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://bmo6piy5rdjt2" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bhcodkwx3fccp" path="res://assets/items/boots/copper-boots.png" id="1_oj6yd"]
 
 [resource]
 script = ExtResource("1")
 id = "copper_boots"
 display_name = "Copper Boots"
 type = "boots"
-material_id = "copper_ore"
+icon = ExtResource("1_oj6yd")
 placeholder_color = Color(0.7, 0.42, 0.28, 1)
-stats = {"armor": 3.0}
+stats = {
+"armor": 3.0
+}
+unscaled_stats = null

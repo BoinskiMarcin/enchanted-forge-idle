@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="TabDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="TabDefinition" format=3 uid="uid://bx1ex3mce6u2f"]
 
-[ext_resource type="Script" path="res://scripts/resources/tab_definition.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/tabs/combat/combat_tab.tscn" id="2"]
+[ext_resource type="Script" uid="uid://b53lc0lkqfi75" path="res://scripts/resources/tab_definition.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://yt0x01kcctba" path="res://scenes/tabs/combat/combat_tab.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"combat"
 title = "Combat"
 scene = ExtResource("2")
-at_bottom = false

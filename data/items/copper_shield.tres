@@ -1,12 +1,17 @@
-[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://dos83lwh0mp7l"]
 
-[ext_resource type="Script" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://bmo6piy5rdjt2" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cl0ide883kaga" path="res://assets/items/shields/copper-shield.png" id="1_ap3am"]
 
 [resource]
 script = ExtResource("1")
 id = "copper_shield"
 display_name = "Copper Shield"
 type = "shield"
-material_id = "copper_ore"
+icon = ExtResource("1_ap3am")
 placeholder_color = Color(0.8, 0.45, 0.25, 1)
-stats = {"armor": 4.0, "block_chance": 0.1}
+stats = {
+"armor": 4.0,
+"block_chance": 0.1
+}
+unscaled_stats = null
