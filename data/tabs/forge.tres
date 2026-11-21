@@ -2,9 +2,13 @@
 
 [ext_resource type="Script" uid="uid://b53lc0lkqfi75" path="res://scripts/resources/tab_definition.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/tabs/forge/forge_tab.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/kuznia_tab.png" id="tex_icon"]
+[ext_resource type="Texture2D" path="res://assets/scenes/forge.png" id="tex_background"]
 
 [resource]
 script = ExtResource("1")
 id = &"forge"
 title = "Forge"
 scene = ExtResource("2")
+icon = ExtResource("tex_icon")
+background = ExtResource("tex_background")

@@ -7,6 +7,12 @@ extends Resource
 @export var backpack_columns: int = 10
 @export var backpack_rows: int = 4
 
+@export_group("Wygląd slotów")
+## Bok slotu w pikselach. Ikona w środku ma stały rozmiar, więc większy slot = większy odstęp od krawędzi.
+@export var slot_size: int = 52
+## Odstęp między slotami (poziomo i pionowo).
+@export var slot_spacing: int = 2
+
 @export_group("Crafting")
 ## typ przedmiotu -> koszt na +0 w materiale przedmiotu (przed współczynnikiem materiału).
 @export var craft_base_costs: Dictionary = {}

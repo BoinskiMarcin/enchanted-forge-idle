@@ -71,7 +71,10 @@ func _refresh_level() -> void:
 	_next_button.disabled = level >= GameState.highest_unlocked_level
 
 	var boss_level := LevelScaling.next_boss_level(level, cfg)
-	_boss_button.visible = not is_boss
+	# Przycisk zostaje w układzie (tylko niewidoczny), żeby pasek nie zmieniał wysokości.
+	_boss_button.modulate.a = 0.0 if is_boss else 1.0
+	_boss_button.mouse_filter = Control.MOUSE_FILTER_IGNORE if is_boss else Control.MOUSE_FILTER_STOP
+	_boss_button.focus_mode = Control.FOCUS_NONE if is_boss else Control.FOCUS_ALL
 	_boss_button.text = tr("Fight boss (level %d)") % boss_level
 	_boss_button.disabled = GameState.highest_unlocked_level < boss_level
 

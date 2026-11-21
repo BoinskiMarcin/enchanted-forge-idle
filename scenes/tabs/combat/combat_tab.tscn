@@ -39,16 +39,20 @@ theme_override_constants/margin_bottom = 16
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TopBar" type="HBoxContainer" parent="Margin/Layout" unique_id=1671424581]
+[node name="TopBarPanel" type="PanelContainer" parent="Margin/Layout"]
+layout_mode = 2
+theme_type_variation = &"TranslucentPanel"
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/Layout/TopBarPanel" unique_id=1671424581]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="PrevButton" type="Button" parent="Margin/Layout/TopBar" unique_id=1367779718]
+[node name="PrevButton" type="Button" parent="Margin/Layout/TopBarPanel/TopBar" unique_id=1367779718]
 unique_name_in_owner = true
 layout_mode = 2
 text = "◀"
 
-[node name="LevelLabel" type="Label" parent="Margin/Layout/TopBar" unique_id=1221358547]
+[node name="LevelLabel" type="Label" parent="Margin/Layout/TopBarPanel/TopBar" unique_id=1221358547]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
@@ -56,54 +60,60 @@ text = "Level 1"
 horizontal_alignment = 1
 clip_text = true
 
-[node name="NextButton" type="Button" parent="Margin/Layout/TopBar" unique_id=595033178]
+[node name="NextButton" type="Button" parent="Margin/Layout/TopBarPanel/TopBar" unique_id=595033178]
 unique_name_in_owner = true
 layout_mode = 2
 text = "▶"
 
-[node name="BossButton" type="Button" parent="Margin/Layout/TopBar" unique_id=416544145]
+[node name="BossButton" type="Button" parent="Margin/Layout/TopBarPanel/TopBar" unique_id=416544145]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(150, 46)
+theme_type_variation = &"ActionButton"
 text = "Fight boss"
 
-[node name="Spacer" type="Control" parent="Margin/Layout/TopBar" unique_id=1920045142]
+[node name="Spacer" type="Control" parent="Margin/Layout/TopBarPanel/TopBar" unique_id=1920045142]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DeathsLabel" type="Label" parent="Margin/Layout/TopBar" unique_id=1721968523]
+[node name="DeathsLabel" type="Label" parent="Margin/Layout/TopBarPanel/TopBar" unique_id=1721968523]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Deaths in a row: 0/3"
 
-[node name="AutoCheck" type="CheckButton" parent="Margin/Layout/TopBar" unique_id=46652449]
+[node name="AutoCheck" type="CheckButton" parent="Margin/Layout/TopBarPanel/TopBar" unique_id=46652449]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Auto progress"
 
-[node name="Arena" type="HBoxContainer" parent="Margin/Layout" unique_id=1179594634]
+[node name="ArenaPanel" type="PanelContainer" parent="Margin/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_type_variation = &"TranslucentPanel"
+
+[node name="Arena" type="HBoxContainer" parent="Margin/Layout/ArenaPanel" unique_id=1179594634]
+layout_mode = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="PlayerPanel" type="VBoxContainer" parent="Margin/Layout/Arena" unique_id=186286760]
+[node name="PlayerPanel" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena" unique_id=186286760]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="PlayerNameLabel" type="Label" parent="Margin/Layout/Arena/PlayerPanel" unique_id=1814128421]
+[node name="PlayerNameLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/PlayerPanel" unique_id=1814128421]
 layout_mode = 2
 text = "Player"
 horizontal_alignment = 1
 
-[node name="PlayerPortrait" type="ColorRect" parent="Margin/Layout/Arena/PlayerPanel" unique_id=464012743]
+[node name="PlayerPortrait" type="ColorRect" parent="Margin/Layout/ArenaPanel/Arena/PlayerPanel" unique_id=464012743]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
 color = Color(0.3, 0.5, 0.85, 1)
 
-[node name="PlayerSprite" type="TextureRect" parent="Margin/Layout/Arena/PlayerPanel/PlayerPortrait" unique_id=1145424514]
+[node name="PlayerSprite" type="TextureRect" parent="Margin/Layout/ArenaPanel/Arena/PlayerPanel/PlayerPortrait" unique_id=1145424514]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -115,7 +125,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PlayerHpBar" type="ProgressBar" parent="Margin/Layout/Arena/PlayerPanel" unique_id=1835212881]
+[node name="PlayerHpBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/PlayerPanel" unique_id=1835212881]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
@@ -124,48 +134,48 @@ step = 0.001
 value = 1.0
 show_percentage = false
 
-[node name="PlayerHpLabel" type="Label" parent="Margin/Layout/Arena/PlayerPanel" unique_id=658337004]
+[node name="PlayerHpLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/PlayerPanel" unique_id=658337004]
 unique_name_in_owner = true
 layout_mode = 2
 text = "HP"
 horizontal_alignment = 1
 
-[node name="PlayerStatsLabel" type="Label" parent="Margin/Layout/Arena/PlayerPanel" unique_id=1421795741]
+[node name="PlayerStatsLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/PlayerPanel" unique_id=1421795741]
 unique_name_in_owner = true
 layout_mode = 2
 text = "DMG 5 · 1.0/s"
 horizontal_alignment = 1
 
-[node name="Middle" type="VBoxContainer" parent="Margin/Layout/Arena" unique_id=466240087]
+[node name="Middle" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena" unique_id=466240087]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="VsLabel" type="Label" parent="Margin/Layout/Arena/Middle" unique_id=709629027]
+[node name="VsLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/Middle" unique_id=709629027]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "VS"
 horizontal_alignment = 1
 
-[node name="StatusLabel" type="Label" parent="Margin/Layout/Arena/Middle" unique_id=541066517]
+[node name="StatusLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/Middle" unique_id=541066517]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="BossTimerBox" type="VBoxContainer" parent="Margin/Layout/Arena/Middle" unique_id=806301757]
+[node name="BossTimerBox" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena/Middle" unique_id=806301757]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="BossTimerLabel" type="Label" parent="Margin/Layout/Arena/Middle/BossTimerBox" unique_id=846512038]
+[node name="BossTimerLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/Middle/BossTimerBox" unique_id=846512038]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Boss: 30 s"
 horizontal_alignment = 1
 
-[node name="BossTimerBar" type="ProgressBar" parent="Margin/Layout/Arena/Middle/BossTimerBox" unique_id=575349690]
+[node name="BossTimerBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/Middle/BossTimerBox" unique_id=575349690]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
@@ -174,25 +184,25 @@ step = 0.001
 value = 1.0
 show_percentage = false
 
-[node name="MonsterPanel" type="VBoxContainer" parent="Margin/Layout/Arena" unique_id=1647480813]
+[node name="MonsterPanel" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena" unique_id=1647480813]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="MonsterNameLabel" type="Label" parent="Margin/Layout/Arena/MonsterPanel" unique_id=393061990]
+[node name="MonsterNameLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/MonsterPanel" unique_id=393061990]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Monster"
 horizontal_alignment = 1
 
-[node name="MonsterPortrait" type="ColorRect" parent="Margin/Layout/Arena/MonsterPanel" unique_id=742509714]
+[node name="MonsterPortrait" type="ColorRect" parent="Margin/Layout/ArenaPanel/Arena/MonsterPanel" unique_id=742509714]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
 color = Color(0.45, 0.72, 0.3, 1)
 
-[node name="MonsterSprite" type="TextureRect" parent="Margin/Layout/Arena/MonsterPanel/MonsterPortrait" unique_id=444393723]
+[node name="MonsterSprite" type="TextureRect" parent="Margin/Layout/ArenaPanel/Arena/MonsterPanel/MonsterPortrait" unique_id=444393723]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -204,7 +214,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="MonsterHpBar" type="ProgressBar" parent="Margin/Layout/Arena/MonsterPanel" unique_id=2106758987]
+[node name="MonsterHpBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/MonsterPanel" unique_id=2106758987]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
@@ -213,13 +223,13 @@ step = 0.001
 value = 1.0
 show_percentage = false
 
-[node name="MonsterHpLabel" type="Label" parent="Margin/Layout/Arena/MonsterPanel" unique_id=1302837196]
+[node name="MonsterHpLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/MonsterPanel" unique_id=1302837196]
 unique_name_in_owner = true
 layout_mode = 2
 text = "HP"
 horizontal_alignment = 1
 
-[node name="MonsterStatsLabel" type="Label" parent="Margin/Layout/Arena/MonsterPanel" unique_id=1113513009]
+[node name="MonsterStatsLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/MonsterPanel" unique_id=1113513009]
 unique_name_in_owner = true
 layout_mode = 2
 text = "DMG 2 · 1.0/s"

@@ -11,3 +11,7 @@ extends Resource
 @export var at_bottom: bool = false
 ## false = pasek materiałów i ekwipunku na dole jest ukryty na tej zakładce (np. Premium).
 @export var show_inventory: bool = true
+## Styl przycisku zakładki: nazwa wariantu typu Button z assets/ui/ui_theme.tres (TabButton, PremiumButton...).
+@export var button_style: StringName = &"TabButton"
+## Tło obszaru zakładki (opcjonalne). Zakładka Walka ma własne tło strefy, więc go nie ustawia.
+@export var background: Texture2D

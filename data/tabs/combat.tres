@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" uid="uid://b53lc0lkqfi75" path="res://scripts/resources/tab_definition.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://yt0x01kcctba" path="res://scenes/tabs/combat/combat_tab.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/walka_tab.png" id="tex_icon"]
 
 [resource]
 script = ExtResource("1")
 id = &"combat"
 title = "Combat"
 scene = ExtResource("2")
+icon = ExtResource("tex_icon")

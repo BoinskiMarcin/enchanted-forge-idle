@@ -99,7 +99,8 @@ func _rebuild_craft_list(craftable: Array[ItemDefinition]) -> void:
 
 		var button := Button.new()
 		button.text = tr("Craft")
-		button.custom_minimum_size = Vector2(80, 0)
+		button.custom_minimum_size = Vector2(110, 40)
+		button.theme_type_variation = &"ActionButton"
 		button.pressed.connect(_on_craft_pressed.bind(def.id))
 		row.add_child(button)
 

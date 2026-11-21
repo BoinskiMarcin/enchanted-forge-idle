@@ -4,7 +4,6 @@ extends PanelContainer
 ## Pasek tylko wyświetla stan z GameState i zleca operacje InventorySystem.
 
 const SLOT_SCENE: PackedScene = preload("res://scenes/components/item_slot.tscn")
-const SLOT_SIZE := Vector2(44, 44)
 
 ## Układ slotów założonych, wiersz po wierszu (pusty tekst = odstęp):
 ##          .      hełm    amulet
@@ -39,11 +38,18 @@ func _ready() -> void:
 	_refresh_all()
 
 
+func _slot_size() -> Vector2:
+	return Vector2.ONE * GameConfig.items.slot_size
+
+
 func _build_equipment() -> void:
+	for grid in [_equipment_grid, _backpack_grid]:
+		grid.add_theme_constant_override("h_separation", GameConfig.items.slot_spacing)
+		grid.add_theme_constant_override("v_separation", GameConfig.items.slot_spacing)
 	for slot_id in EQUIPMENT_LAYOUT:
 		if slot_id == "":
 			var spacer := Control.new()
-			spacer.custom_minimum_size = SLOT_SIZE
+			spacer.custom_minimum_size = _slot_size()
 			_equipment_grid.add_child(spacer)
 			continue
 		var slot := _make_slot(InventorySystem.ref_equip(slot_id))
@@ -61,6 +67,7 @@ func _build_backpack() -> void:
 
 func _make_slot(slot_ref: Dictionary) -> Control:
 	var slot := SLOT_SCENE.instantiate() as Control
+	slot.custom_minimum_size = _slot_size()
 	slot.clicked.connect(_on_slot_clicked)
 	# setup() wymaga węzłów dziecka, więc woła się je po dodaniu do drzewa.
 	slot.ready.connect(slot.setup.bind(slot_ref), CONNECT_ONE_SHOT)
