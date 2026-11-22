@@ -6,7 +6,6 @@
 [ext_resource type="Texture2D" uid="uid://bg4pmdaty7rlq" path="res://assets/characters/avatars/male.png" id="3_06dov"]
 [ext_resource type="Resource" uid="uid://dkrtu0mi3flxo" path="res://data/materials/copper_ore.tres" id="4"]
 [ext_resource type="Resource" path="res://data/materials/leather.tres" id="5"]
-[ext_resource type="Resource" path="res://data/materials/arcane_dust.tres" id="arcane_dust"]
 [ext_resource type="Resource" uid="uid://dp44imicf82k2" path="res://data/schematics/sword.tres" id="6"]
 [ext_resource type="Resource" uid="uid://cjqvvxy1rlulg" path="res://data/schematics/shield.tres" id="7"]
 [ext_resource type="Resource" uid="uid://cqbeuka3s28va" path="res://data/schematics/helmet.tres" id="8"]
@@ -15,10 +14,12 @@
 [ext_resource type="Resource" uid="uid://2ua5nd7p1upb" path="res://data/schematics/boots.tres" id="11"]
 [ext_resource type="Resource" uid="uid://dar4j8s5o6cmc" path="res://data/schematics/amulet.tres" id="12"]
 [ext_resource type="Resource" uid="uid://bc6lgnrl1hrc3" path="res://data/schematics/ring.tres" id="13"]
+[ext_resource type="Resource" uid="uid://btyqixqy3bjfo" path="res://data/materials/arcane_dust.tres" id="arcane_dust"]
 
 [resource]
 script = ExtResource("1")
 player_texture = ExtResource("3_06dov")
+loot_multiplier = 1.25
 schematic_unlocks = {
 2: PackedStringArray("sword", "shield"),
 5: PackedStringArray("helmet", "armor"),

@@ -33,10 +33,8 @@ extends Resource
 @export_group("Enchanting")
 ## Materiał, którym płaci się za enchanting. Zmiana = podmiana id (i pliku w data/materials/).
 @export var enchant_material_id: String = "arcane_dust"
-## Koszt dodania affixów do przedmiotu, który nie ma jeszcze kompletu.
+## Koszt dodania jednego affixa. Przelosowanie kompletu kosztuje: ten koszt * liczba affixów.
 @export var enchant_add_cost: int = 5
-## Koszt przelosowania wszystkich affixów przedmiotu z kompletem.
-@export var enchant_reroll_cost: int = 5
 
 @export_group("Zawartość")
 ## Wszystkie definicje przedmiotów (ItemDefinition).

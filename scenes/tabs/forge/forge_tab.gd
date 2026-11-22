@@ -79,16 +79,22 @@ func _rebuild_craft_list(craftable: Array[ItemDefinition]) -> void:
 			swatch.color = def.placeholder_color
 			row.add_child(swatch)
 
+		# Nazwa i statystyki w jednej kolumnie (statystyki zawijają się), żeby lista była wąska.
+		var info := VBoxContainer.new()
+		info.custom_minimum_size = Vector2(190, 0)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+
 		var name_label := Label.new()
 		name_label.text = tr(def.display_name)
-		name_label.custom_minimum_size = Vector2(150, 0)
-		row.add_child(name_label)
+		info.add_child(name_label)
 
 		var stats_label := Label.new()
 		stats_label.text = " · ".join(ItemStats.format_lines(ItemStats.stats_for(def, 0)))
+		stats_label.add_theme_font_size_override("font_size", 13)
 		stats_label.modulate = Color(1, 1, 1, 0.65)
-		stats_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(stats_label)
+		stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_child(stats_label)
 
 		var costs: Array = []
 		var cost_box := HBoxContainer.new()

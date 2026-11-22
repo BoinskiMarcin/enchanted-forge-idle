@@ -10,7 +10,7 @@ const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 @onready var _slots_label: Label = %SlotsLabel
 @onready var _current_label: Label = %CurrentLabel
 @onready var _possible_title: Label = %PossibleTitle
-@onready var _possible_label: Label = %PossibleLabel
+@onready var _possible_list: VBoxContainer = %PossibleList
 @onready var _locked_label: Label = %LockedLabel
 @onready var _body: Control = %Body
 @onready var _description_label: Label = %DescriptionLabel
@@ -64,16 +64,16 @@ func _refresh() -> void:
 	var limit := AffixSystem.limits(def)
 	_selected_label.text = ItemStats.display_name(inst)
 	_slots_label.text = tr("Prefixes: %d/%d · Suffixes: %d/%d · Max tier: %d") % [
-		_count(inst, AffixDefinition.Kind.PREFIX), limit["prefixes"],
-		_count(inst, AffixDefinition.Kind.SUFFIX), limit["suffixes"], limit["max_tier"]]
+		AffixSystem.count_of(inst, AffixDefinition.Kind.PREFIX), limit["prefixes"],
+		AffixSystem.count_of(inst, AffixDefinition.Kind.SUFFIX), limit["suffixes"], limit["max_tier"]]
 	_current_label.text = "\n".join(_affix_lines(inst.affixes)) if not inst.affixes.is_empty() else tr("No affixes yet.")
 	_possible_title.visible = true
-	_possible_label.text = _possible_text(def, limit)
+	_build_possible(def, limit)
 
-	var full := EnchantingSystem.is_full(inst)
-	_button.text = tr("Reroll affixes") if full else tr("Enchant")
-	_description_label.text = tr("Rerolls all affixes at once. The old ones are lost.") if full \
-		else tr("Adds random affixes up to the item's limit.")
+	var adding := EnchantingSystem.can_add(inst)
+	_button.text = tr("Enchant") if adding else tr("Reroll affixes")
+	_description_label.text = tr("Adds one random affix, up to the item's limit.") if adding \
+		else tr("Rerolls all affixes at once. The old ones are lost. Costs the base price for every affix.")
 	_cost_row.visible = true
 	_rebuild_cost(inst)
 	var status := EnchantingSystem.check(_selected_uid)
@@ -86,7 +86,7 @@ func _show_no_item(message: String) -> void:
 	_slots_label.text = ""
 	_current_label.text = ""
 	_possible_title.visible = false
-	_possible_label.text = ""
+	_clear_possible()
 
 
 func _rebuild_cost(inst: ItemInstance) -> void:
@@ -109,45 +109,51 @@ func _on_button_pressed() -> void:
 	EnchantingSystem.enchant(_selected_uid)
 
 
+## Dodanie pokazuje nowy affix, reroll – całą nową listę.
 func _on_item_enchanted(uid: int, rerolled: bool) -> void:
 	var inst := GameState.get_item(uid)
 	if inst == null or uid != _selected_uid:
 		return
-	var head := tr("Rerolled:") if rerolled else tr("Enchanted:")
-	_result_label.text = head + "\n" + "\n".join(_affix_lines(inst.affixes))
+	if rerolled:
+		_result_label.text = tr("Rerolled:") + "\n" + "\n".join(_affix_lines(inst.affixes))
+	else:
+		_result_label.text = tr("Added:") + "\n" + "\n".join(_affix_lines([inst.affixes.back()]))
 
 
 # ---------- Pomocnicze ----------
-
-func _count(inst: ItemInstance, kind: int) -> int:
-	var count := 0
-	for data in inst.affixes:
-		var affix := GameConfig.items.get_affix(str(data["id"]))
-		if affix != null and affix.kind == kind:
-			count += 1
-	return count
-
 
 func _affix_lines(affixes: Array) -> PackedStringArray:
 	var lines := PackedStringArray()
 	for data in affixes:
 		var affix := GameConfig.items.get_affix(str(data["id"]))
 		if affix != null:
-			lines.append("%s  (T%d)" % [affix.text(float(data["value"])), int(data["tier"])])
+			lines.append("(T%d) %s" % [int(data["tier"]), affix.text(float(data["value"]))])
 	return lines
 
 
-## Lista affixów, które mogą wypaść na tym przedmiocie, z widełkami tierów.
-func _possible_text(def: ItemDefinition, limit: Dictionary) -> String:
-	var blocks := PackedStringArray()
+func _clear_possible() -> void:
+	for child in _possible_list.get_children():
+		child.queue_free()
+
+
+## Lista affixów, które mogą wypaść na tym przedmiocie. Widełki tierów (od najlepszego)
+## pokazuje dymek po najechaniu na affix, żeby lista nie była szeroka.
+func _build_possible(def: ItemDefinition, limit: Dictionary) -> void:
+	_clear_possible()
 	for kind in [AffixDefinition.Kind.PREFIX, AffixDefinition.Kind.SUFFIX]:
-		var lines := PackedStringArray()
-		for affix in AffixSystem.candidates(def, kind, int(limit["max_tier"]), []):
-			lines.append("%s   %s" % [affix.template_text(), " · ".join(affix.range_text(int(limit["max_tier"])))])
-		if not lines.is_empty():
-			var title := tr("Prefixes") if kind == AffixDefinition.Kind.PREFIX else tr("Suffixes")
-			blocks.append(title + ":\n" + "\n".join(lines))
-	return "\n\n".join(blocks)
+		var options := AffixSystem.candidates(def, kind, int(limit["max_tier"]), [])
+		if options.is_empty():
+			continue
+		var heading := Label.new()
+		heading.text = tr("Prefixes") if kind == AffixDefinition.Kind.PREFIX else tr("Suffixes")
+		heading.modulate = Color(1, 1, 1, 0.6)
+		_possible_list.add_child(heading)
+		for affix in options:
+			var row := Label.new()
+			row.text = affix.template_text()
+			row.mouse_filter = Control.MOUSE_FILTER_STOP
+			row.tooltip_text = "\n".join(affix.range_text(int(limit["max_tier"])))
+			_possible_list.add_child(row)
 
 
 func _reason_text(status: StringName) -> String:

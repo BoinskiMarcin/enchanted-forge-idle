@@ -41,7 +41,7 @@ static func affix_lines(inst: ItemInstance) -> PackedStringArray:
 	for data in inst.affixes:
 		var affix := GameConfig.items.get_affix(str(data["id"]))
 		if affix != null:
-			lines.append(affix.text(float(data["value"])))
+			lines.append("(T%d) %s" % [int(data["tier"]), affix.text(float(data["value"]))])
 	return lines
 
 

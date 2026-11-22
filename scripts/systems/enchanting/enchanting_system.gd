@@ -1,8 +1,8 @@
 class_name EnchantingSystem
 extends RefCounted
-## Enchanting: jeden przycisk. Przedmiot bez kompletu affixów dostaje je wszystkie naraz
-## (do limitu materiału), przedmiot z kompletem ma je przelosowane od nowa. Kosztuje
-## materiał z ItemConfig.enchant_material_id (inne ceny dodawania i przelosowania).
+## Enchanting: jeden przycisk. Dopóki przedmiot nie ma kompletu affixów (limit materiału),
+## każde użycie dodaje jeden losowy affix; z kompletem przelosowuje wszystkie naraz.
+## Kosztuje materiał z ItemConfig.enchant_material_id.
 ## Działa tylko na zdjętych przedmiotach, jak ulepszanie.
 
 const FEATURE_ID := "enchanting"
@@ -27,14 +27,16 @@ static func max_affixes(def: ItemDefinition) -> int:
 	return int(limit["prefixes"]) + int(limit["suffixes"])
 
 
-static func is_full(inst: ItemInstance) -> bool:
-	return inst.affixes.size() >= max_affixes(inst.get_definition())
+## Czy da się jeszcze dodać affix (wolny slot i dostępny affix). Jeśli nie, kolejna próba to reroll.
+static func can_add(inst: ItemInstance) -> bool:
+	return not AffixSystem.addable(inst).is_empty()
 
 
-## Koszt następnej próby: dodanie (brak kompletu) albo przelosowanie (komplet).
+## Koszt następnej próby: dodanie jednego affixa (koszt bazowy) albo przelosowanie kompletu
+## (koszt bazowy * liczba affixów).
 static func cost(inst: ItemInstance) -> Dictionary:
 	var cfg := GameConfig.items
-	var amount := cfg.enchant_reroll_cost if is_full(inst) else cfg.enchant_add_cost
+	var amount := cfg.enchant_add_cost if can_add(inst) else cfg.enchant_add_cost * maxi(1, inst.affixes.size())
 	return {cfg.enchant_material_id: amount}
 
 
@@ -54,14 +56,20 @@ static func check(uid: int) -> StringName:
 	return &"ok"
 
 
-## Zwraca {"result": &"added" | &"rerolled" | kod błędu z check(), "affixes": Array}.
+## Zwraca {"result": &"added" | &"rerolled" | kod błędu z check(), "affixes": Array, "new": Dictionary}.
+## "new" to dodany affix (przy reroll pusty).
 static func enchant(uid: int) -> Dictionary:
 	var status := check(uid)
 	var inst := GameState.get_item(uid)
 	if status != &"ok":
-		return {"result": status, "affixes": inst.affixes if inst != null else []}
-	var rerolled := is_full(inst)
-	GameState.spend(cost(inst))
-	AffixSystem.reroll(uid)
-	EventBus.item_enchanted.emit(uid, rerolled)
-	return {"result": &"rerolled" if rerolled else &"added", "affixes": inst.affixes}
+		return {"result": status, "affixes": inst.affixes if inst != null else [], "new": {}}
+	var adding := can_add(inst)
+	var price := cost(inst)
+	GameState.spend(price)
+	var added := {}
+	if adding:
+		added = AffixSystem.add_one(uid)
+	else:
+		AffixSystem.reroll(uid)
+	EventBus.item_enchanted.emit(uid, not adding)
+	return {"result": &"added" if adding else &"rerolled", "affixes": inst.affixes, "new": added}

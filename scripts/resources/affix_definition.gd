@@ -72,13 +72,13 @@ func template_text() -> String:
 	return TranslationServer.translate(display_text) % "#"
 
 
-## Widełki wszystkich dostępnych tierów, np. "T1 8–11% · T2 12–17%".
+## Widełki dostępnych tierów, od najlepszego: ["T3 18–26%", "T2 12–17%", ...].
 func range_text(max_tier: int) -> PackedStringArray:
 	var parts := PackedStringArray()
-	for tier in range(start_tier, max_tier + 1):
+	for tier in range(max_tier, start_tier - 1, -1):
 		var r := tier_range(tier)
 		var suffix := "%" if value_is_percent else ""
-		parts.append("T%d %s–%s%s" % [tier, _num(r.x), _num(r.y), suffix])
+		parts.append("T%d  %s–%s%s" % [tier, _num(r.x), _num(r.y), suffix])
 	return parts
 
 

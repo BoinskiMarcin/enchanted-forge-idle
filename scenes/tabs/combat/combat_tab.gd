@@ -108,8 +108,8 @@ func _on_fight_started(info: Dictionary) -> void:
 	_set_player_visual(info["player_texture"], info["player_tint"])
 	_background.texture = info["zone_background"]
 	_player_stats_label.text = _format_player_stats(info)
-	_monster_stats_label.text = _format_stats(
-		info["monster_damage_min"], info["monster_damage_max"], info["monster_attack_speed"])
+	_monster_stats_label.text = "\n".join(_format_stats(
+		info["monster_damage_min"], info["monster_damage_max"], info["monster_attack_speed"]))
 	_set_hp(true, info["player_hp"], info["player_max_hp"])
 	_set_hp(false, info["monster_hp"], info["monster_max_hp"])
 	_boss_timer_box.visible = info["is_boss"]
@@ -184,27 +184,24 @@ func _on_deaths_changed(count: int, limit: int) -> void:
 	_deaths_label.text = tr("Deaths in a row: %d/%d") % [count, limit]
 
 
-func _format_stats(damage_min: float, damage_max: float, attack_speed: float) -> String:
+func _format_stats(damage_min: float, damage_max: float, attack_speed: float) -> PackedStringArray:
 	var damage := NumberFormat.short(damage_min)
 	if damage_max > damage_min:
 		damage += "–" + NumberFormat.short(damage_max)
-	return "DMG %s · %.2f/s" % [damage, attack_speed]
+	return PackedStringArray([tr("Damage") + " " + damage, tr("Speed") + " %.2f/s" % attack_speed])
 
 
-## Druga linia (pancerz, blok, regeneracja) pojawia się tylko, gdy gracz ma takie statystyki.
+## Każda statystyka w osobnej linii; dodatkowe (pancerz, blok...) tylko, gdy gracz je ma.
 func _format_player_stats(info: Dictionary) -> String:
-	var text := _format_stats(info["player_damage_min"], info["player_damage_max"], info["player_attack_speed"])
-	var extra := PackedStringArray()
+	var lines := _format_stats(info["player_damage_min"], info["player_damage_max"], info["player_attack_speed"])
 	if info["player_armor"] > 0.0:
-		extra.append(tr("Armor") + " " + NumberFormat.short(info["player_armor"]))
+		lines.append(tr("Armor") + " " + NumberFormat.short(info["player_armor"]))
 	if info["player_block"] > 0.0:
-		extra.append(tr("Block") + " %d%%" % roundi(info["player_block"] * 100.0))
+		lines.append(tr("Block") + " %d%%" % roundi(info["player_block"] * 100.0))
 	if info["player_crit"] > 0.0:
-		extra.append(tr("Crit") + " %s%%" % ItemStats._n(info["player_crit"] * 100.0))
+		lines.append(tr("Crit") + " %s%%" % ItemStats._n(info["player_crit"] * 100.0))
 	if info["player_dodge"] > 0.0:
-		extra.append(tr("Dodge") + " %s%%" % ItemStats._n(info["player_dodge"] * 100.0))
+		lines.append(tr("Dodge") + " %s%%" % ItemStats._n(info["player_dodge"] * 100.0))
 	if info["player_regen"] > 0.0:
-		extra.append(tr("Regen") + " " + NumberFormat.short(info["player_regen"]) + "/s")
-	if not extra.is_empty():
-		text += "\n" + " · ".join(extra)
-	return text
+		lines.append(tr("Regen") + " " + NumberFormat.short(info["player_regen"]) + "/s")
+	return "\n".join(lines)

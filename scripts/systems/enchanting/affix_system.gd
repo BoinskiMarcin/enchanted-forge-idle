@@ -52,6 +52,46 @@ static func roll_affixes(def: ItemDefinition) -> Array[Dictionary]:
 	return result
 
 
+## Liczba affixów danego rodzaju na przedmiocie.
+static func count_of(inst: ItemInstance, kind: int) -> int:
+	var count := 0
+	for data in inst.affixes:
+		var affix := GameConfig.items.get_affix(str(data["id"]))
+		if affix != null and affix.kind == kind:
+			count += 1
+	return count
+
+
+## Affixy, które można jeszcze dodać: wolny slot danego rodzaju i nieużyty id.
+static func addable(inst: ItemInstance) -> Array[AffixDefinition]:
+	var def := inst.get_definition()
+	var limit := limits(def)
+	var taken: Array = []
+	for data in inst.affixes:
+		taken.append(str(data["id"]))
+	var result: Array[AffixDefinition] = []
+	for kind in [AffixDefinition.Kind.PREFIX, AffixDefinition.Kind.SUFFIX]:
+		var slots: int = limit["prefixes"] if kind == AffixDefinition.Kind.PREFIX else limit["suffixes"]
+		if count_of(inst, kind) < slots:
+			result.append_array(candidates(def, kind, int(limit["max_tier"]), taken))
+	return result
+
+
+## Dodaje jeden losowy affix (rodzaj wynika z wolnych slotów). Zwraca go albo {} gdy się nie da.
+static func add_one(uid: int) -> Dictionary:
+	var inst := GameState.get_item(uid)
+	if inst == null or inst.get_definition() == null:
+		return {}
+	var affix := _pick(addable(inst))
+	if affix == null:
+		return {}
+	var tier := rng.randi_range(affix.start_tier, int(limits(inst.get_definition())["max_tier"]))
+	var entry := {"id": affix.id, "tier": tier, "value": roll_value(affix, tier)}
+	inst.affixes.append(entry)
+	EventBus.item_changed.emit(uid)
+	return entry
+
+
 ## Losuje od nowa wszystkie affixy przedmiotu (stare znikają).
 static func reroll(uid: int) -> bool:
 	var inst := GameState.get_item(uid)
