@@ -4,14 +4,27 @@ extends RefCounted
 ## więc nic pochodnego nie trzeba zapisywać.
 
 
-## Statystyki definicji na danym poziomie ulepszenia:
-## baza * (1 + bonus_na_poziom * poziom), poza statystykami z unscaled_stats.
-static func stats_for(def: ItemDefinition, level: int) -> Dictionary:
+## Statystyki przedmiotu: (baza + flat z affixów lokalnych) * (1 + suma % lokalnych) * (1 + bonus ulepszenia * poziom).
+## Ulepszenie skaluje wszystko (łącznie z affixami lokalnymi), poza statystykami z unscaled_stats.
+static func stats_for(def: ItemDefinition, level: int, affixes: Array = []) -> Dictionary:
 	var factor := 1.0 + GameConfig.items.upgrade_bonus_per_level * level
+	var added := {}
+	var increased := {}
+	for entry in AffixSystem.entries(affixes, AffixDefinition.Scope.LOCAL):
+		var affix: AffixDefinition = entry["def"]
+		var bucket := added if affix.mode == AffixDefinition.Mode.ADDED else increased
+		for key in AffixDefinition.stat_keys(affix.stat):
+			bucket[key] = float(bucket.get(key, 0.0)) + float(entry["value"])
+	var keys: Array = def.stats.keys()
+	for key in added:
+		if not keys.has(key):
+			keys.append(key)
 	var result := {}
-	for key in def.stats:
-		var base := float(def.stats[key])
-		result[key] = base if def.unscaled_stats.has(str(key)) else base * factor
+	for key in keys:
+		var value := (float(def.stats.get(key, 0.0)) + float(added.get(key, 0.0))) * (1.0 + float(increased.get(key, 0.0)))
+		if not def.unscaled_stats.has(str(key)):
+			value *= factor
+		result[key] = value
 	return result
 
 
@@ -19,7 +32,17 @@ static func stats_of(inst: ItemInstance) -> Dictionary:
 	var def := inst.get_definition()
 	if def == null:
 		return {}
-	return stats_for(def, inst.upgrade_level)
+	return stats_for(def, inst.upgrade_level, inst.affixes)
+
+
+## Linie tekstowe affixów przedmiotu (do tooltipa).
+static func affix_lines(inst: ItemInstance) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for data in inst.affixes:
+		var affix := GameConfig.items.get_affix(str(data["id"]))
+		if affix != null:
+			lines.append(affix.text(float(data["value"])))
+	return lines
 
 
 ## "Copper Sword" na +0, "Copper Sword +7" od +1.
@@ -38,6 +61,8 @@ static func format_lines(stats: Dictionary) -> PackedStringArray:
 		lines.append("%s: %s–%s" % [tr_key("Damage"), _n(stats["damage_min"]), _n(stats["damage_max"])])
 	if stats.has("attack_speed"):
 		lines.append("%s: %s/s" % [tr_key("Attack speed"), _n(stats["attack_speed"], 2)])
+	if stats.has("crit_chance"):
+		lines.append("%s: %s%%" % [tr_key("Crit chance"), _n(float(stats["crit_chance"]) * 100.0)])
 	if stats.has("armor"):
 		lines.append("%s: %s" % [tr_key("Armor"), _n(stats["armor"])])
 	if stats.has("block_chance"):

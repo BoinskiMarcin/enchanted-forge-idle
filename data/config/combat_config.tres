@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bg4pmdaty7rlq" path="res://assets/characters/avatars/male.png" id="3_06dov"]
 [ext_resource type="Resource" uid="uid://dkrtu0mi3flxo" path="res://data/materials/copper_ore.tres" id="4"]
 [ext_resource type="Resource" path="res://data/materials/leather.tres" id="5"]
+[ext_resource type="Resource" path="res://data/materials/arcane_dust.tres" id="arcane_dust"]
 [ext_resource type="Resource" uid="uid://dp44imicf82k2" path="res://data/schematics/sword.tres" id="6"]
 [ext_resource type="Resource" uid="uid://cjqvvxy1rlulg" path="res://data/schematics/shield.tres" id="7"]
 [ext_resource type="Resource" uid="uid://cqbeuka3s28va" path="res://data/schematics/helmet.tres" id="8"]
@@ -25,8 +26,9 @@ schematic_unlocks = {
 12: PackedStringArray("amulet", "ring")
 }
 feature_unlocks = {
-15: PackedStringArray("upgrading")
+15: PackedStringArray("upgrading"),
+21: PackedStringArray("enchanting")
 }
 zones = [ExtResource("2"), ExtResource("3")]
-materials = [ExtResource("4"), ExtResource("5")]
+materials = [ExtResource("4"), ExtResource("5"), ExtResource("arcane_dust")]
 schematics = [ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")]

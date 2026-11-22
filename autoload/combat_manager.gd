@@ -106,17 +106,31 @@ func _process_fight(step: float) -> void:
 		_on_boss_timeout()
 
 
-## Jedno trafienie: blok (całkowite anulowanie) albo obrażenia zredukowane pancerzem obrońcy.
+## Jedno trafienie: unik, blok (całkowite anulowanie) albo obrażenia (kryt, bonus na bossa)
+## zredukowane pancerzem obrońcy. Kradzież życia leczy atakującego z zadanych obrażeń.
 func _resolve_hit(attacker: Combatant, defender: Combatant, defender_is_player: bool) -> void:
 	var cfg := GameConfig.combat
+	var dodge := DamageCalc.effective_dodge_chance(defender.dodge, cfg)
+	if dodge > 0.0 and randf() < dodge:
+		EventBus.attack_dodged.emit(defender_is_player)
+		return
 	var block := DamageCalc.effective_block_chance(defender.block_chance, cfg)
 	if block > 0.0 and randf() < block:
 		EventBus.attack_blocked.emit(defender_is_player)
 		return
-	var amount := DamageCalc.mitigated(attacker.roll_damage(), defender.armor, cfg)
+	var hit := attacker.roll_damage()
+	var crit := DamageCalc.effective_crit_chance(attacker.crit_chance, cfg)
+	if crit > 0.0 and randf() < crit:
+		hit *= attacker.crit_multiplier
+	if is_boss_fight and not defender_is_player:
+		hit *= 1.0 + attacker.boss_damage
+	var amount := DamageCalc.mitigated(hit, defender.armor, cfg)
 	defender.take_damage(amount)
 	EventBus.damage_dealt.emit(defender_is_player, amount)
 	EventBus.hp_changed.emit(defender_is_player, defender.hp, defender.max_hp)
+	if attacker.life_leech > 0.0 and attacker.hp < attacker.max_hp:
+		attacker.heal(amount * attacker.life_leech)
+		EventBus.hp_changed.emit(not defender_is_player, attacker.hp, attacker.max_hp)
 
 
 ## Regeneracja gracza działa cały czas: w walce i w przerwach (ale nie po śmierci).
@@ -133,6 +147,9 @@ func _on_monster_killed() -> void:
 	consecutive_deaths = 0
 
 	var loot := LevelScaling.loot_for(zone_def, level, cfg, is_boss_fight)
+	if player.loot_bonus > 0.0:
+		for id in loot:
+			loot[id] = roundi(float(loot[id]) * (1.0 + player.loot_bonus))
 	for id in loot:
 		GameState.add_material(id, loot[id])
 
@@ -178,6 +195,8 @@ func _start_pause(reason: StringName) -> void:
 	state = State.PAUSED
 	_last_pause_reason = reason
 	_pause_left = GameConfig.combat.pause_seconds
+	if reason == &"killed" and player != null:
+		_pause_left /= 1.0 + player.move_speed ## movement speed skraca tylko pauzę po zabiciu
 	EventBus.fight_paused.emit(reason, _pause_left)
 
 
@@ -257,6 +276,8 @@ func _build_info() -> Dictionary:
 		"player_armor": player.armor,
 		"player_block": player.block_chance,
 		"player_regen": player.hp_regen,
+		"player_crit": player.crit_chance,
+		"player_dodge": player.dodge,
 		"monster_hp": monster.hp,
 		"monster_max_hp": monster.max_hp,
 		"monster_damage_min": monster.damage_min,

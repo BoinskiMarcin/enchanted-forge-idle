@@ -159,7 +159,7 @@ func _refresh_upgrade() -> void:
 	var at_max := level >= UpgradeSystem.max_level()
 	_now_label.text = "\n".join(ItemStats.format_lines(ItemStats.stats_of(inst)))
 	_next_label.text = tr("Maximum level") if at_max \
-		else "\n".join(ItemStats.format_lines(ItemStats.stats_for(inst.get_definition(), level + 1)))
+		else "\n".join(ItemStats.format_lines(ItemStats.stats_for(inst.get_definition(), level + 1, inst.affixes)))
 
 	for child in _cost_chips.get_children():
 		child.queue_free()

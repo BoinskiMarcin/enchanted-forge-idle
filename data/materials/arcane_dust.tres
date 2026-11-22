@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MaterialDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/material_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "arcane_dust"
+display_name = "Arcane Dust"
+placeholder_color = Color(0.65, 0.45, 0.95, 1)
+bonus_drop_from_level = 21
+bonus_drop_amount = 1.0

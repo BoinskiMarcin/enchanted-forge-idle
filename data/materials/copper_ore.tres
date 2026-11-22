@@ -9,3 +9,6 @@ id = "copper_ore"
 display_name = "Copper Ore"
 icon = ExtResource("1_00hpi")
 placeholder_color = Color(0.85, 0.5, 0.25, 1)
+max_prefixes = 1
+max_suffixes = 1
+max_tier = 3

@@ -17,3 +17,11 @@ static func mitigated(hit: float, armor: float, cfg: CombatConfig) -> float:
 
 static func effective_block_chance(block_chance: float, cfg: CombatConfig) -> float:
 	return clampf(block_chance, 0.0, cfg.max_block_chance)
+
+
+static func effective_dodge_chance(dodge: float, cfg: CombatConfig) -> float:
+	return clampf(dodge, 0.0, cfg.max_dodge_chance)
+
+
+static func effective_crit_chance(crit_chance: float, cfg: CombatConfig) -> float:
+	return clampf(crit_chance, 0.0, cfg.max_crit_chance)

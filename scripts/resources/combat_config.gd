@@ -7,6 +7,8 @@ extends Resource
 @export var player_base_hp: float = 100.0
 @export var player_base_damage: float = 5.0
 @export var player_base_attack_speed: float = 1.0 ## ataków na sekundę
+## Bazowy mnożnik obrażeń krytycznych (2.0 = +100%). Szansę na kryt daje miecz.
+@export var player_base_crit_multiplier: float = 2.0
 ## Grafika gracza (opcjonalna – bez niej niebieski placeholder).
 @export var player_texture: Texture2D
 @export var player_placeholder_color: Color = Color(0.3, 0.5, 0.85)
@@ -42,6 +44,9 @@ extends Resource
 @export var max_armor_reduction: float = 0.9
 ## Blok całkowicie anuluje trafienie.
 @export var max_block_chance: float = 0.75
+## Unik całkowicie omija atak (sprawdzany przed blokiem).
+@export var max_dodge_chance: float = 0.75
+@export var max_crit_chance: float = 1.0
 
 @export_group("Schematy i odblokowania")
 ## poziom -> lista id schematów odblokowywanych za zabicie potwora na tym poziomie

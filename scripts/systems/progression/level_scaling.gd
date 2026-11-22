@@ -52,4 +52,11 @@ static func loot_for(zone: ZoneDefinition, level: int, cfg: CombatConfig, is_bos
 	for id in zone.base_loot:
 		var amount := scaled(float(zone.base_loot[id]), cfg.loot_multiplier, level) * factor
 		result[str(id)] = maxi(1, roundi(amount))
+	# Materiały wypadające od zadanego poziomu niezależnie od strefy (np. do enchantingu).
+	for entry in cfg.materials:
+		var material := entry as MaterialDefinition
+		if material == null or material.bonus_drop_from_level <= 0 or level < material.bonus_drop_from_level:
+			continue
+		var amount := scaled(material.bonus_drop_amount, cfg.loot_multiplier, level - material.bonus_drop_from_level + 1) * factor
+		result[material.id] = result.get(material.id, 0) + maxi(1, roundi(amount))
 	return result

@@ -13,6 +13,13 @@ var attack_speed: float
 var armor: float
 var block_chance: float
 var hp_regen: float
+var crit_chance: float
+var crit_multiplier: float
+var dodge: float
+var life_leech: float
+var boss_damage: float
+var move_speed: float
+var loot_bonus: float
 
 var _cooldown: float
 var _rng := RandomNumberGenerator.new()
@@ -27,6 +34,13 @@ func _init(stats: Dictionary) -> void:
 	armor = stats.get("armor", 0.0)
 	block_chance = stats.get("block_chance", 0.0)
 	hp_regen = stats.get("hp_regen", 0.0)
+	crit_chance = stats.get("crit_chance", 0.0)
+	crit_multiplier = stats.get("crit_multiplier", 1.0)
+	dodge = stats.get("dodge", 0.0)
+	life_leech = stats.get("life_leech", 0.0)
+	boss_damage = stats.get("boss_damage", 0.0)
+	move_speed = stats.get("move_speed", 0.0)
+	loot_bonus = stats.get("loot_bonus", 0.0)
 	_cooldown = 1.0 / attack_speed ## pierwszy atak po pełnym cyklu
 
 

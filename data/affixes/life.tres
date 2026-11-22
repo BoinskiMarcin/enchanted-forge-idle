@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AffixDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/affix_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "life"
+display_text = "+%s Max Life"
+kind = 0
+scope = 1
+mode = 0
+stat = "max_hp"
+value_is_percent = false
+allowed_types = PackedStringArray("helmet", "armor", "pants", "boots", "amulet")
+start_tier = 1
+base_value = 12
+tier_growth = 1.5
+step = 1
+weight = 100.0

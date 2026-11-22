@@ -41,6 +41,13 @@ func _build(inst: ItemInstance) -> void:
 	text.text = "\n".join(_lines(stats, compare_stats, compare != null))
 	box.add_child(text)
 
+	var affix_lines := ItemStats.affix_lines(inst)
+	if not affix_lines.is_empty():
+		var affixes := Label.new()
+		affixes.text = "\n".join(affix_lines)
+		affixes.modulate = Color(0.55, 0.7, 1.0)
+		box.add_child(affixes)
+
 	if compare != null:
 		var vs := Label.new()
 		vs.text = tr("vs equipped: %s") % ItemStats.display_name(compare)
@@ -65,13 +72,13 @@ func _lines(stats: Dictionary, other: Dictionary, with_diff: bool) -> PackedStri
 	if not with_diff:
 		return lines
 	var diffs := PackedStringArray()
-	for key in ["damage_max", "attack_speed", "armor", "block_chance", "max_hp", "hp_regen"]:
+	for key in ["damage_max", "attack_speed", "crit_chance", "armor", "block_chance", "max_hp", "hp_regen"]:
 		if not stats.has(key) and not other.has(key):
 			continue
 		var delta := float(stats.get(key, 0.0)) - float(other.get(key, 0.0))
 		if absf(delta) < 0.005:
 			continue
-		var shown := delta * 100.0 if key == "block_chance" else delta
+		var shown := delta * 100.0 if key == "block_chance" or key == "crit_chance" else delta
 		var color := COLOR_BETTER if delta > 0.0 else COLOR_WORSE
 		var label := tr("Max damage") if key == "damage_max" else _label_for(key)
 		diffs.append("[color=%s]%s%s %s[/color]" % [color, "+" if delta > 0.0 else "", ItemStats._n(shown, 2), label])
@@ -86,6 +93,7 @@ func _label_for(key: String) -> String:
 		"attack_speed": return tr("Attack speed")
 		"armor": return tr("Armor")
 		"block_chance": return tr("Block chance") + " (%)"
+		"crit_chance": return tr("Crit chance") + " (%)"
 		"max_hp": return tr("Max HP")
 		"hp_regen": return tr("HP regen")
 	return key

@@ -1,7 +1,8 @@
 class_name StatCalculator
 extends RefCounted
 ## Jedno miejsce, w którym liczone są statystyki gracza.
-## Baza gracza + założone przedmioty (z poziomami ulepszeń). Enchanty dojdą tutaj później.
+## Baza gracza + założone przedmioty (z ulepszeniami i affixami lokalnymi) + affixy globalne:
+## (suma z przedmiotów + flat globalny) * (1 + suma % globalnych).
 ## Miecz ZASTĘPUJE obrażenia i szybkość ataku bazy (bez miecza: "pięści" z konfiguracji),
 ## wszystko inne (pancerz, blok, max HP, regeneracja) się sumuje.
 
@@ -15,7 +16,16 @@ static func player_stats(cfg: CombatConfig) -> Dictionary:
 		"armor": 0.0,
 		"block_chance": 0.0,
 		"hp_regen": 0.0,
+		"crit_chance": 0.0, ## ułamek; bazę daje miecz (statystyka przedmiotu)
+		"crit_multiplier": cfg.player_base_crit_multiplier,
+		"dodge": 0.0,
+		"life_leech": 0.0, ## ułamek zadanych obrażeń
+		"boss_damage": 0.0, ## ułamek: dodatkowe obrażenia przeciw bossom
+		"move_speed": 0.0, ## ułamek: skraca pauzę po zabiciu potwora
+		"loot_bonus": 0.0, ## ułamek: więcej materiałów z potworów
 	}
+	var added := {}
+	var increased := {}
 	for uid in GameState.equipment.values():
 		var inst := GameState.get_item(int(uid))
 		if inst == null:
@@ -26,4 +36,14 @@ static func player_stats(cfg: CombatConfig) -> Dictionary:
 				stats[key] = item_stats[key]
 			else:
 				stats[key] = float(stats.get(key, 0.0)) + float(item_stats[key])
+		# Affixy globalne: najpierw suma wartości (flat), potem zwiększenia % (sumowane addytywnie).
+		for entry in AffixSystem.entries(inst.affixes, AffixDefinition.Scope.GLOBAL):
+			var affix: AffixDefinition = entry["def"]
+			var bucket := added if affix.mode == AffixDefinition.Mode.ADDED else increased
+			for key in AffixDefinition.stat_keys(affix.stat):
+				bucket[key] = float(bucket.get(key, 0.0)) + float(entry["value"])
+	for key in added:
+		stats[key] = float(stats.get(key, 0.0)) + float(added[key])
+	for key in increased:
+		stats[key] = float(stats.get(key, 0.0)) * (1.0 + float(increased[key]))
 	return stats

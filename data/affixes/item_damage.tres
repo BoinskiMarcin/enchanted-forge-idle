@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AffixDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/affix_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "item_damage"
+display_text = "+%s Item Damage"
+kind = 0
+scope = 0
+mode = 0
+stat = "damage"
+value_is_percent = false
+allowed_types = PackedStringArray("sword")
+start_tier = 1
+base_value = 2
+tier_growth = 1.5
+step = 0.5
+weight = 100.0

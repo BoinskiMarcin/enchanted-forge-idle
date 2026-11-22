@@ -47,6 +47,7 @@ func _ready() -> void:
 	EventBus.hp_changed.connect(_on_hp_changed)
 	EventBus.damage_dealt.connect(_on_damage_dealt)
 	EventBus.attack_blocked.connect(_on_attack_blocked)
+	EventBus.attack_dodged.connect(_on_attack_dodged)
 	EventBus.boss_time_changed.connect(_on_boss_time_changed)
 	EventBus.fight_paused.connect(_on_fight_paused)
 	EventBus.deaths_changed.connect(_on_deaths_changed)
@@ -153,6 +154,12 @@ func _on_attack_blocked(to_player: bool) -> void:
 	create_tween().tween_property(portrait, "modulate", Color.WHITE, 0.15)
 
 
+func _on_attack_dodged(to_player: bool) -> void:
+	var portrait := _player_portrait if to_player else _monster_portrait
+	portrait.modulate = Color(1, 1, 1, 0.35)
+	create_tween().tween_property(portrait, "modulate", Color.WHITE, 0.2)
+
+
 func _on_boss_time_changed(time_left: float, time_limit: float) -> void:
 	_boss_timer_label.text = tr("Boss: %d s") % ceili(time_left)
 	_boss_timer_bar.value = time_left / time_limit if time_limit > 0.0 else 0.0
@@ -192,6 +199,10 @@ func _format_player_stats(info: Dictionary) -> String:
 		extra.append(tr("Armor") + " " + NumberFormat.short(info["player_armor"]))
 	if info["player_block"] > 0.0:
 		extra.append(tr("Block") + " %d%%" % roundi(info["player_block"] * 100.0))
+	if info["player_crit"] > 0.0:
+		extra.append(tr("Crit") + " %s%%" % ItemStats._n(info["player_crit"] * 100.0))
+	if info["player_dodge"] > 0.0:
+		extra.append(tr("Dodge") + " %s%%" % ItemStats._n(info["player_dodge"] * 100.0))
 	if info["player_regen"] > 0.0:
 		extra.append(tr("Regen") + " " + NumberFormat.short(info["player_regen"]) + "/s")
 	if not extra.is_empty():

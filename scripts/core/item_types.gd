@@ -19,7 +19,7 @@ const TYPES: Array[String] = [SWORD, SHIELD, HELMET, ARMOR, PANTS, BOOTS, AMULET
 const SLOTS: Array[String] = [SWORD, SHIELD, HELMET, ARMOR, PANTS, BOOTS, AMULET, SLOT_RING_1, SLOT_RING_2]
 
 ## Statystyki, które miecz (broń) ZASTĘPUJE względem bazy gracza. Reszta się sumuje.
-const WEAPON_STATS: Array[String] = ["damage_min", "damage_max", "attack_speed"]
+const WEAPON_STATS: Array[String] = ["damage_min", "damage_max", "attack_speed", "crit_chance"]
 
 
 static func type_for_slot(slot: String) -> String:
