@@ -30,6 +30,11 @@ extends Resource
 @export var downgrade_from_level: int = 7
 @export var downgrade_chance: float = 0.5
 
+@export_group("Puste sloty")
+## Podpowiedź w pustym slocie założonym: typ przedmiotu (sword, shield, helmet, armor, pants,
+## boots, amulet, ring) -> Texture2D. Bez wpisu slot pokazuje skrót tekstowy.
+@export var empty_slot_icons: Dictionary = {}
+
 @export_group("Enchanting")
 ## Materiał, którym płaci się za enchanting. Zmiana = podmiana id (i pliku w data/materials/).
 @export var enchant_material_id: String = "arcane_dust"

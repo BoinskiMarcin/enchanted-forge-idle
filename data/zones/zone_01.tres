@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ZoneDefinition" format=3 uid="uid://bhcf4hmngeml8"]
 
 [ext_resource type="Script" uid="uid://cihh5ncfc5q6r" path="res://scripts/resources/zone_definition.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://dyvw3lopbbucu" path="res://assets/scenes/forest.png" id="1_n2qms"]
+[ext_resource type="Texture2D" path="res://assets/scenes/forest.png" id="1_n2qms"]
 [ext_resource type="Resource" uid="uid://bd562u4wkbick" path="res://data/monsters/goblin.tres" id="2"]
 [ext_resource type="Resource" uid="uid://byk4twic7uauy" path="res://data/monsters/goblin_king.tres" id="3"]
 

@@ -26,8 +26,21 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _init(stats: Dictionary) -> void:
-	max_hp = stats["max_hp"]
+	_apply_stats(stats)
 	hp = max_hp
+	_cooldown = 1.0 / attack_speed ## pierwszy atak po pełnym cyklu
+
+
+## Zmiana statystyk w trakcie walki (np. ulepszenie założonego przedmiotu). Aktualne HP:
+## przy większym maksimum bez zmian, przy mniejszym przycięte do nowego maksimum.
+## Cooldown ataku nie jest resetowany – kolejny atak użyje już nowych wartości.
+func update_stats(stats: Dictionary) -> void:
+	_apply_stats(stats)
+	hp = minf(hp, max_hp)
+
+
+func _apply_stats(stats: Dictionary) -> void:
+	max_hp = stats["max_hp"]
 	damage_min = stats["damage_min"]
 	damage_max = maxf(stats["damage_max"], damage_min)
 	attack_speed = maxf(stats["attack_speed"], 0.01)
@@ -41,7 +54,6 @@ func _init(stats: Dictionary) -> void:
 	boss_damage = stats.get("boss_damage", 0.0)
 	move_speed = stats.get("move_speed", 0.0)
 	loot_bonus = stats.get("loot_bonus", 0.0)
-	_cooldown = 1.0 / attack_speed ## pierwszy atak po pełnym cyklu
 
 
 func is_alive() -> bool:

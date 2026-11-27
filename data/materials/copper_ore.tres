@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MaterialDefinition" format=3 uid="uid://dkrtu0mi3flxo"]
 
 [ext_resource type="Script" uid="uid://bajvih3qsdefj" path="res://scripts/resources/material_definition.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://7bnwbbf8tpkl" path="res://assets/icons/materials/copperore.png" id="1_00hpi"]
+[ext_resource type="Texture2D" path="res://assets/icons/materials/copperore.png" id="1_00hpi"]
 
 [resource]
 script = ExtResource("1")

@@ -50,7 +50,7 @@ static func downgrade_chance(level: int) -> float:
 	return cfg.downgrade_chance if level >= cfg.downgrade_from_level else 0.0
 
 
-## &"ok", &"unknown", &"locked", &"max_level", &"equipped" albo &"not_enough".
+## &"ok", &"unknown", &"locked", &"max_level" albo &"not_enough".
 static func check(uid: int) -> StringName:
 	var inst := GameState.get_item(uid)
 	if inst == null:
@@ -59,8 +59,6 @@ static func check(uid: int) -> StringName:
 		return &"locked"
 	if inst.upgrade_level >= max_level():
 		return &"max_level"
-	if InventorySystem.is_equipped(uid):
-		return &"equipped"
 	if not GameState.can_afford(upgrade_cost(inst)):
 		return &"not_enough"
 	return &"ok"

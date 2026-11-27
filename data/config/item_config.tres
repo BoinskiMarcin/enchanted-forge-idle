@@ -30,6 +30,15 @@
 [ext_resource type="Resource" path="res://data/affixes/dodge.tres" id="aff_dodge"]
 [ext_resource type="Resource" path="res://data/affixes/boss_damage.tres" id="aff_boss_damage"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/empty_sword.png" id="empty_sword"]
+[ext_resource type="Texture2D" path="res://assets/ui/empty_shield.png" id="empty_shield"]
+[ext_resource type="Texture2D" path="res://assets/ui/empty_helmet.png" id="empty_helmet"]
+[ext_resource type="Texture2D" path="res://assets/ui/empty_chest.png" id="empty_armor"]
+[ext_resource type="Texture2D" path="res://assets/ui/empty_pants.png" id="empty_pants"]
+[ext_resource type="Texture2D" path="res://assets/ui/empty_boots.png" id="empty_boots"]
+[ext_resource type="Texture2D" path="res://assets/ui/empty_amulet.png" id="empty_amulet"]
+[ext_resource type="Texture2D" path="res://assets/ui/empty_ring.png" id="empty_ring"]
+
 [resource]
 script = ExtResource("1")
 backpack_columns = 10
@@ -53,3 +62,13 @@ downgrade_from_level = 7
 downgrade_chance = 0.5
 items = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")]
 affixes = [ExtResource("aff_item_damage"), ExtResource("aff_item_damage_inc"), ExtResource("aff_item_armor"), ExtResource("aff_item_armor_inc"), ExtResource("aff_life"), ExtResource("aff_block_chance"), ExtResource("aff_damage"), ExtResource("aff_damage_inc"), ExtResource("aff_armor_inc"), ExtResource("aff_item_attack_speed_inc"), ExtResource("aff_item_crit_chance"), ExtResource("aff_attack_speed_inc"), ExtResource("aff_crit_chance_inc"), ExtResource("aff_crit_damage"), ExtResource("aff_hp_regen"), ExtResource("aff_move_speed"), ExtResource("aff_loot_bonus"), ExtResource("aff_life_leech"), ExtResource("aff_dodge"), ExtResource("aff_boss_damage")]
+empty_slot_icons = {
+"sword": ExtResource("empty_sword"),
+"shield": ExtResource("empty_shield"),
+"helmet": ExtResource("empty_helmet"),
+"armor": ExtResource("empty_armor"),
+"pants": ExtResource("empty_pants"),
+"boots": ExtResource("empty_boots"),
+"amulet": ExtResource("empty_amulet"),
+"ring": ExtResource("empty_ring")
+}

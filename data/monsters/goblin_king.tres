@@ -1,10 +1,13 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://byk4twic7uauy"]
 
 [ext_resource type="Script" uid="uid://tbovhxs4b5q6" path="res://scripts/resources/monster_definition.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://bf0tdshyy8voa" path="res://assets/monsters/goblin-boss.png" id="2_aa486"]
+[ext_resource type="Texture2D" path="res://assets/monsters/goblin-boss-nobg.png" id="2_aa486"]
+
+[ext_resource type="Texture2D" path="res://assets/attacks/goblin-attack.png" id="atk_tex"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Goblin King"
 texture = ExtResource("2_aa486")
+attack_texture = ExtResource("atk_tex")
 placeholder_color = Color(0.8, 0.25, 0.2, 1)

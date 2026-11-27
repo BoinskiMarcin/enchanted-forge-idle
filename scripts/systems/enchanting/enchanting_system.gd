@@ -3,7 +3,7 @@ extends RefCounted
 ## Enchanting: jeden przycisk. Dopóki przedmiot nie ma kompletu affixów (limit materiału),
 ## każde użycie dodaje jeden losowy affix; z kompletem przelosowuje wszystkie naraz.
 ## Kosztuje materiał z ItemConfig.enchant_material_id.
-## Działa tylko na zdjętych przedmiotach, jak ulepszanie.
+## Działa też na przedmiotach założonych (statystyki odświeżają się na żywo).
 
 const FEATURE_ID := "enchanting"
 
@@ -40,7 +40,7 @@ static func cost(inst: ItemInstance) -> Dictionary:
 	return {cfg.enchant_material_id: amount}
 
 
-## &"ok", &"unknown", &"locked", &"no_affixes", &"equipped" albo &"not_enough".
+## &"ok", &"unknown", &"locked", &"no_affixes" albo &"not_enough".
 static func check(uid: int) -> StringName:
 	var inst := GameState.get_item(uid)
 	if inst == null:
@@ -49,8 +49,6 @@ static func check(uid: int) -> StringName:
 		return &"locked"
 	if max_affixes(inst.get_definition()) <= 0:
 		return &"no_affixes"
-	if InventorySystem.is_equipped(uid):
-		return &"equipped"
 	if not GameState.can_afford(cost(inst)):
 		return &"not_enough"
 	return &"ok"

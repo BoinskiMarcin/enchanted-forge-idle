@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://bagws5l1hbhxf"]
 
 [ext_resource type="Script" uid="uid://bmo6piy5rdjt2" path="res://scripts/resources/item_definition.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://blcot700frvms" path="res://assets/items/helmets/copper-helmet.png" id="1_o7ylk"]
+[ext_resource type="Texture2D" path="res://assets/items/helmets/copper-helmet.png" id="1_o7ylk"]
 
 [resource]
 script = ExtResource("1")

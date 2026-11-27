@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SchematicDefinition" format=3 uid="uid://cjqvvxy1rlulg"]
 
 [ext_resource type="Script" uid="uid://c6weg3cct0y4c" path="res://scripts/resources/schematic_definition.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://cl0ide883kaga" path="res://assets/items/shields/copper-shield.png" id="1_ohqwk"]
+[ext_resource type="Texture2D" path="res://assets/items/shields/copper-shield.png" id="1_ohqwk"]
 
 [resource]
 script = ExtResource("1")

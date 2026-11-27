@@ -34,6 +34,7 @@ var _internal_level_change: bool = false
 func _ready() -> void:
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.equipment_changed.connect(_on_equipment_changed)
+	EventBus.item_changed.connect(_on_item_changed)
 	_begin_fight.call_deferred()
 
 
@@ -246,6 +247,16 @@ func _on_equipment_changed() -> void:
 	_begin_fight()
 
 
+## Ulepszenie/enchant założonego przedmiotu (także downgrade): statystyki odświeżają się
+## na żywo, bez resetu walki. Następny atak (gracza lub potwora) ma już nowe wartości.
+func _on_item_changed(uid: int) -> void:
+	if player == null or monster == null or not GameState.equipment.values().has(uid):
+		return
+	player.update_stats(StatCalculator.player_stats(GameConfig.combat))
+	EventBus.player_stats_changed.emit(_build_info())
+	EventBus.hp_changed.emit(true, player.hp, player.max_hp)
+
+
 # ---------- Pomocnicze ----------
 
 ## Poziomy X1-X9 to potwór strefy, poziom X0 to boss strefy.
@@ -267,6 +278,8 @@ func _build_info() -> Dictionary:
 		"monster_texture": monster_def.get_texture(),
 		"player_texture": cfg.get_player_texture(),
 		"player_tint": cfg.player_placeholder_color,
+		"player_attack_texture": cfg.player_attack_texture,
+		"monster_attack_texture": monster_def.attack_texture,
 		"zone_background": zone_def.get_background() if zone_def else null,
 		"player_hp": player.hp,
 		"player_max_hp": player.max_hp,

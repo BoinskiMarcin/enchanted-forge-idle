@@ -39,7 +39,12 @@ func refresh() -> void:
 		_swatch.visible = false
 		_icon.visible = false
 		_level_label.visible = false
-		_type_label.text = tr(hint_type.capitalize()).left(3).to_upper() if hint_type != "" else ""
+		var hint_icon := GameConfig.items.empty_slot_icons.get(hint_type) as Texture2D if hint_type != "" else null
+		if hint_icon != null:
+			_icon.texture = hint_icon
+			_icon.visible = true
+			_icon.modulate = Color(1, 1, 1, 0.4)
+		_type_label.text = tr(hint_type.capitalize()).left(3).to_upper() if hint_type != "" and hint_icon == null else ""
 		_type_label.modulate = Color(1, 1, 1, 0.25)
 		# Pusty slot założony podpowiada, co do niego pasuje; pusty slot plecaka nie ma tooltipa.
 		tooltip_text = tr(hint_type.capitalize()) if hint_type != "" else ""
@@ -48,6 +53,7 @@ func refresh() -> void:
 	_swatch.visible = icon == null
 	_swatch.color = def.placeholder_color
 	_icon.visible = icon != null
+	_icon.modulate = Color.WHITE
 	_icon.texture = icon
 	_type_label.text = def.type.left(2).to_upper() if icon == null else ""
 	_type_label.modulate = Color(0, 0, 0, 0.6)

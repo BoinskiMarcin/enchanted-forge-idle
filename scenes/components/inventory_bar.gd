@@ -23,7 +23,6 @@ const EQUIPMENT_LAYOUT: Array[String] = [
 
 var _equip_slots: Array[Control] = []
 var _backpack_slots: Array[Control] = []
-var _selected_uid: int = 0
 var _notice_token: int = 0
 
 
@@ -33,7 +32,6 @@ func _ready() -> void:
 	EventBus.inventory_changed.connect(_refresh_all)
 	EventBus.item_changed.connect(func(_uid: int) -> void: _refresh_all())
 	EventBus.inventory_notice.connect(_show_notice)
-	EventBus.active_tab_changed.connect(func(_id: StringName) -> void: select(0))
 	_notice_label.text = ""
 	_refresh_all()
 
@@ -86,14 +84,14 @@ func _refresh_all() -> void:
 
 ## Zaznacza przedmiot (0 = brak). Tabs reagują na EventBus.item_selected.
 func select(uid: int) -> void:
-	_selected_uid = uid
+	GameState.selected_item_uid = uid
 	_update_selection_frames()
 	EventBus.item_selected.emit(uid)
 
 
 func _update_selection_frames() -> void:
 	for slot in _equip_slots + _backpack_slots:
-		slot.set_selected(_selected_uid != 0 and slot.get_uid() == _selected_uid)
+		slot.set_selected(GameState.selected_item_uid != 0 and slot.get_uid() == GameState.selected_item_uid)
 
 
 func _on_slot_clicked(slot: Control) -> void:

@@ -31,10 +31,6 @@ window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
-[gui]
-
-theme/custom="uid://cc60h4gow7bgu"
-
 [physics]
 
 3d/physics_engine="Jolt Physics"

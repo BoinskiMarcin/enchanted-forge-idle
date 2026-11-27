@@ -1,7 +1,7 @@
 extends Control
 ## Zakładka Forge: crafting (po lewej) i ulepszanie zaznaczonego przedmiotu (po prawej).
 ## Bez własnej logiki – korzysta z CraftingSystem i UpgradeSystem. Ulepszać można tylko
-## przedmioty zdjęte (w plecaku); zaznaczenie pochodzi z paska ekwipunku (EventBus.item_selected).
+## także założone (statystyki odświeżają się na żywo); zaznaczenie pochodzi z paska ekwipunku.
 
 const CHIP_SCENE: PackedScene = preload("res://scenes/components/resource_chip.tscn")
 const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
@@ -23,7 +23,7 @@ const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 @onready var _hint_label: Label = %HintLabel
 @onready var _result_label: Label = %ResultLabel
 
-var _selected_uid: int = 0
+var _selected_uid: int = GameState.selected_item_uid
 ## id definicji -> {"button": Button, "costs": Array[[chip, material_id, amount]]}
 var _craft_rows: Dictionary = {}
 var _craftable_count: int = -1
@@ -153,7 +153,7 @@ func _refresh_upgrade() -> void:
 
 	var inst := GameState.get_item(_selected_uid) if _selected_uid != 0 else null
 	if inst == null:
-		_selected_label.text = tr("Select an item from your backpack to upgrade it.")
+		_selected_label.text = tr("Select an item to upgrade it.")
 		_details.visible = false
 		_upgrade_button.disabled = true
 		_hint_label.text = ""
@@ -224,6 +224,5 @@ func _reason_text(status: StringName) -> String:
 	match status:
 		&"backpack_full": return tr("Your backpack is full.")
 		&"not_enough": return tr("Not enough materials.")
-		&"equipped": return tr("Take the item off to upgrade it.")
 		&"max_level": return tr("Maximum level reached.")
 	return ""

@@ -21,7 +21,7 @@ const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 @onready var _hint_label: Label = %HintLabel
 @onready var _button: Button = %EnchantButton
 
-var _selected_uid: int = 0
+var _selected_uid: int = GameState.selected_item_uid
 
 
 func _ready() -> void:
@@ -48,12 +48,12 @@ func _refresh() -> void:
 	_footer.visible = unlocked
 	if not unlocked:
 		_locked_label.text = tr("Enchanting unlocks after defeating a monster on level %d.") % EnchantingSystem.unlock_level()
-		_show_no_item(tr("Select an item from your backpack to enchant it."))
+		_show_no_item(tr("Select an item to enchant it."))
 		return
 
 	var inst := GameState.get_item(_selected_uid) if _selected_uid != 0 else null
 	if inst == null:
-		_show_no_item(tr("Select an item from your backpack to enchant it."))
+		_show_no_item(tr("Select an item to enchant it."))
 		_button.disabled = true
 		_hint_label.text = ""
 		_cost_row.visible = false
@@ -159,6 +159,5 @@ func _build_possible(def: ItemDefinition, limit: Dictionary) -> void:
 func _reason_text(status: StringName) -> String:
 	match status:
 		&"not_enough": return tr("Not enough materials.")
-		&"equipped": return tr("Take the item off to enchant it.")
 		&"no_affixes": return tr("This item cannot have affixes.")
 	return ""
