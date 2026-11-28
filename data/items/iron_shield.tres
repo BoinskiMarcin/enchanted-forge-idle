@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/shields/iron-shield.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "iron_shield"
+display_name = "Iron Shield"
+type = "shield"
+material_id = "iron_ore"
+icon = ExtResource("2")
+placeholder_color = Color(0.65, 0.7, 0.78, 1)
+stats = {
+"armor": 6.0,
+"block_chance": 0.15
+}
+unscaled_stats = null

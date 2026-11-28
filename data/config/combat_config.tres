@@ -3,6 +3,10 @@
 [ext_resource type="Script" uid="uid://dsd52xj54jqko" path="res://scripts/resources/combat_config.gd" id="1"]
 [ext_resource type="Resource" uid="uid://bhcf4hmngeml8" path="res://data/zones/zone_01.tres" id="2"]
 [ext_resource type="Resource" uid="uid://b8hrbiqdekrn" path="res://data/zones/zone_02.tres" id="3"]
+[ext_resource type="Resource" path="res://data/zones/zone_03.tres" id="zone3"]
+[ext_resource type="Resource" path="res://data/zones/zone_04.tres" id="zone4"]
+[ext_resource type="Resource" path="res://data/zones/zone_05.tres" id="zone5"]
+[ext_resource type="Resource" path="res://data/materials/iron_ore.tres" id="iron_ore"]
 [ext_resource type="Texture2D" path="res://assets/characters/male.png" id="3_06dov"]
 [ext_resource type="Resource" uid="uid://dkrtu0mi3flxo" path="res://data/materials/copper_ore.tres" id="4"]
 [ext_resource type="Resource" path="res://data/materials/leather.tres" id="5"]
@@ -16,12 +20,10 @@
 [ext_resource type="Resource" uid="uid://dar4j8s5o6cmc" path="res://data/schematics/amulet.tres" id="12"]
 [ext_resource type="Resource" uid="uid://bc6lgnrl1hrc3" path="res://data/schematics/ring.tres" id="13"]
 
-[ext_resource type="Texture2D" path="res://assets/attacks/hero-attack.png" id="hero_atk"]
 
 [resource]
 script = ExtResource("1")
 player_texture = ExtResource("3_06dov")
-player_attack_texture = ExtResource("hero_atk")
 schematic_unlocks = {
 2: PackedStringArray("sword", "shield"),
 5: PackedStringArray("helmet", "armor"),
@@ -32,6 +34,6 @@ feature_unlocks = {
 15: PackedStringArray("upgrading"),
 21: PackedStringArray("enchanting")
 }
-zones = [ExtResource("2"), ExtResource("3")]
-materials = [ExtResource("4"), ExtResource("5"), ExtResource("arcane_dust")]
+zones = [ExtResource("2"), ExtResource("3"), ExtResource("zone3"), ExtResource("zone4"), ExtResource("zone5")]
+materials = [ExtResource("4"), ExtResource("5"), ExtResource("arcane_dust"), ExtResource("iron_ore")]
 schematics = [ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")]

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/swords/iron-sword.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "iron_sword"
+display_name = "Iron Sword"
+type = "sword"
+material_id = "iron_ore"
+icon = ExtResource("2")
+placeholder_color = Color(0.7, 0.75, 0.82, 1)
+stats = {
+"attack_speed": 1.25,
+"crit_chance": 0.12,
+"damage_max": 18.0,
+"damage_min": 10.5
+}
+unscaled_stats = PackedStringArray("attack_speed", "crit_chance")

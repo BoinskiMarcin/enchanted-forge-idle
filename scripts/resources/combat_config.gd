@@ -11,8 +11,6 @@ extends Resource
 @export var player_base_crit_multiplier: float = 2.0
 ## Grafika gracza (opcjonalna – bez niej niebieski placeholder).
 @export var player_texture: Texture2D
-## Poza ataku gracza (opcjonalna): pokazuje się na chwilę w momencie ataku.
-@export var player_attack_texture: Texture2D
 @export var player_placeholder_color: Color = Color(0.3, 0.5, 0.85)
 
 @export_group("Potwory (bazowe statystyki na poziomie 1, wspólne dla wszystkich)")

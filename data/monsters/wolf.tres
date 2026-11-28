@@ -3,11 +3,9 @@
 [ext_resource type="Script" uid="uid://tbovhxs4b5q6" path="res://scripts/resources/monster_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/monsters/wolf-nobg.png" id="2_xqu5j"]
 
-[ext_resource type="Texture2D" path="res://assets/attacks/wolf-attack.png" id="atk_tex"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Wolf"
 texture = ExtResource("2_xqu5j")
-attack_texture = ExtResource("atk_tex")
 placeholder_color = Color(0.55, 0.55, 0.62, 1)

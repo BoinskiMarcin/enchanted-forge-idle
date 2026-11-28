@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/jewellery/iron-ring.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "iron_ring"
+display_name = "Iron Ring"
+type = "ring"
+material_id = "iron_ore"
+icon = ExtResource("2")
+placeholder_color = Color(0.74, 0.8, 0.9, 1)
+stats = {
+"hp_regen": 1.5
+}
+unscaled_stats = null

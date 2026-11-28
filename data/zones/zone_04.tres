@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ZoneDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/zone_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/scenes/forest.png" id="2"]
+[ext_resource type="Resource" path="res://data/monsters/bandit.tres" id="3"]
+[ext_resource type="Resource" path="res://data/monsters/bandit_chief.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = "zone_04"
+display_name = "Bandit Camp"
+background = ExtResource("2")
+monster = ExtResource("3")
+boss = ExtResource("4")
+base_loot = {
+"iron_ore": 3
+}

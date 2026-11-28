@@ -257,6 +257,15 @@ func _on_item_changed(uid: int) -> void:
 	EventBus.hp_changed.emit(true, player.hp, player.max_hp)
 
 
+## Kod testowy (klawisz K): zabija aktualnego potwora, jakby zginął w walce.
+func cheat_kill_monster() -> void:
+	if state != State.FIGHTING or monster == null:
+		return
+	monster.take_damage(monster.hp)
+	EventBus.hp_changed.emit(false, monster.hp, monster.max_hp)
+	_on_monster_killed()
+
+
 # ---------- Pomocnicze ----------
 
 ## Poziomy X1-X9 to potwór strefy, poziom X0 to boss strefy.
@@ -278,8 +287,6 @@ func _build_info() -> Dictionary:
 		"monster_texture": monster_def.get_texture(),
 		"player_texture": cfg.get_player_texture(),
 		"player_tint": cfg.player_placeholder_color,
-		"player_attack_texture": cfg.player_attack_texture,
-		"monster_attack_texture": monster_def.attack_texture,
 		"zone_background": zone_def.get_background() if zone_def else null,
 		"player_hp": player.hp,
 		"player_max_hp": player.max_hp,

@@ -129,7 +129,6 @@ func _on_fight_started(info: Dictionary) -> void:
 	_monster_name_label.text = tr("%s (BOSS)") % monster_name if info["is_boss"] else monster_name
 	_set_monster_visual(info["monster_texture"], info["monster_tint"])
 	_set_player_visual(info["player_texture"], info["player_tint"])
-	_set_attack_textures(info["player_attack_texture"], info["monster_attack_texture"])
 	_background.texture = info["zone_background"]
 	_player_stats_label.text = _format_player_stats(info)
 	_monster_stats_label.text = "\n".join(_format_stats(
@@ -143,47 +142,18 @@ func _on_fight_started(info: Dictionary) -> void:
 
 
 ## Grafika potwora, a dopóki jej nie ma – kolorowy placeholder.
-## Poza ataku pokazuje się na chwilę przy każdym ataku (jeśli grafika ją ma).
-const ATTACK_POSE_SECONDS := 0.25
-var _idle_textures := {true: null, false: null}
-var _attack_textures := {true: null, false: null}
-var _pose_tokens := {true: 0, false: 0}
-
-
-func _set_attack_textures(player_attack: Texture2D, monster_attack: Texture2D) -> void:
-	_attack_textures[true] = player_attack
-	_attack_textures[false] = monster_attack
-	_pose_tokens[true] += 1
-	_pose_tokens[false] += 1
-
-
-func _play_attack_pose(attacker_is_player: bool) -> void:
-	var attack := _attack_textures[attacker_is_player] as Texture2D
-	if attack == null:
-		return
-	var sprite := _player_sprite if attacker_is_player else _monster_sprite
-	sprite.texture = attack
-	_pose_tokens[attacker_is_player] += 1
-	var token: int = _pose_tokens[attacker_is_player]
-	await get_tree().create_timer(ATTACK_POSE_SECONDS).timeout
-	if token == _pose_tokens[attacker_is_player]:
-		sprite.texture = _idle_textures[attacker_is_player]
-
-
 func _on_player_stats_changed(info: Dictionary) -> void:
 	_player_stats_label.text = _format_player_stats(info)
 	_set_hp(true, info["player_hp"], info["player_max_hp"])
 
 
 func _set_monster_visual(texture: Texture2D, tint: Color) -> void:
-	_idle_textures[false] = texture
 	_monster_sprite.texture = texture
 	_monster_portrait.color = tint if texture == null else Color.TRANSPARENT
 
 
 ## Grafika gracza, a dopóki jej nie ma – kolorowy placeholder.
 func _set_player_visual(texture: Texture2D, tint: Color) -> void:
-	_idle_textures[true] = texture
 	_player_sprite.texture = texture
 	_player_portrait.color = tint if texture == null else Color.TRANSPARENT
 
@@ -200,7 +170,6 @@ func _set_hp(is_player: bool, hp: float, max_hp: float) -> void:
 
 
 func _on_damage_dealt(to_player: bool, _amount: float) -> void:
-	_play_attack_pose(not to_player)
 	# Krótkie mignięcie portretu trafionej strony: gracz na czerwono, potwór na jasno.
 	var portrait := _player_portrait if to_player else _monster_portrait
 	portrait.modulate = Color(1.8, 0.6, 0.6) if to_player else Color(1.8, 1.8, 1.8)
@@ -208,14 +177,12 @@ func _on_damage_dealt(to_player: bool, _amount: float) -> void:
 
 
 func _on_attack_blocked(to_player: bool) -> void:
-	_play_attack_pose(not to_player)
 	var portrait := _player_portrait if to_player else _monster_portrait
 	portrait.modulate = Color(0.6, 0.8, 2.0)
 	create_tween().tween_property(portrait, "modulate", Color.WHITE, 0.15)
 
 
 func _on_attack_dodged(to_player: bool) -> void:
-	_play_attack_pose(not to_player)
 	var portrait := _player_portrait if to_player else _monster_portrait
 	portrait.modulate = Color(1, 1, 1, 0.35)
 	create_tween().tween_property(portrait, "modulate", Color.WHITE, 0.2)

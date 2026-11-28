@@ -2,11 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/resources/monster_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/monsters/bandit-boss-nobg.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/attacks/bandit-attack.png" id="3"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Bandit Chief"
 texture = ExtResource("2")
-attack_texture = ExtResource("3")
 placeholder_color = Color(0.7, 0.3, 0.3, 1)

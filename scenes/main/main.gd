@@ -32,6 +32,25 @@ func _ready() -> void:
 		_open_tab(first)
 
 
+## Kody testowe: M = +1000 każdego materiału, K = zabij aktualnego potwora.
+## Wyłącz przed wydaniem gry (CHEATS_ENABLED = false).
+const CHEATS_ENABLED := true
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not CHEATS_ENABLED or key == null or not key.pressed or key.echo:
+		return
+	match key.keycode:
+		KEY_M:
+			for entry in GameConfig.combat.materials:
+				var material := entry as MaterialDefinition
+				if material != null:
+					GameState.add_material(material.id, 1000)
+		KEY_K:
+			CombatManager.cheat_kill_monster()
+
+
 func _build_buttons() -> void:
 	for def in registry.tabs:
 		var tab := def as TabDefinition

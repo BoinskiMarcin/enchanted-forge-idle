@@ -8,7 +8,6 @@ const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 
 @onready var _craft_hint: Label = %CraftHint
 @onready var _craft_list: VBoxContainer = %CraftList
-@onready var _craft_result: Label = %CraftResultLabel
 
 @onready var _locked_label: Label = %LockedLabel
 @onready var _upgrade_body: Control = %UpgradeBody
@@ -37,7 +36,6 @@ func _ready() -> void:
 	EventBus.inventory_changed.connect(_on_state_changed)
 	EventBus.item_changed.connect(func(_uid: int) -> void: _on_state_changed())
 	EventBus.item_selected.connect(_on_item_selected)
-	EventBus.item_crafted.connect(_on_item_crafted)
 	EventBus.item_upgraded.connect(_on_item_upgraded)
 	_on_state_changed()
 
@@ -128,10 +126,6 @@ func _on_craft_pressed(definition_id: String) -> void:
 	var result := CraftingSystem.craft(definition_id)
 	if result == &"backpack_full":
 		EventBus.inventory_notice.emit(result)
-
-
-func _on_item_crafted(uid: int) -> void:
-	_craft_result.text = tr("Crafted: %s") % ItemStats.display_name(GameState.get_item(uid))
 
 
 # ---------- Ulepszanie ----------
