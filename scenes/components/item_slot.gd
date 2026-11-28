@@ -17,6 +17,10 @@ var ref: Dictionary = {}
 var hint_type: String = ""
 
 
+func _ready() -> void:
+	HoverTooltip.attach(self, _build_tooltip)
+
+
 func setup(slot_ref: Dictionary) -> void:
 	ref = slot_ref
 	hint_type = ItemTypes.type_for_slot(ref["slot"]) if InventorySystem.is_equip(ref) else ""
@@ -46,8 +50,7 @@ func refresh() -> void:
 			_icon.modulate = Color(1, 1, 1, 0.4)
 		_type_label.text = tr(hint_type.capitalize()).left(3).to_upper() if hint_type != "" and hint_icon == null else ""
 		_type_label.modulate = Color(1, 1, 1, 0.25)
-		# Pusty slot założony podpowiada, co do niego pasuje; pusty slot plecaka nie ma tooltipa.
-		tooltip_text = tr(hint_type.capitalize()) if hint_type != "" else ""
+		_refresh_open_tooltip()
 		return
 	var icon := def.get_icon()
 	_swatch.visible = icon == null
@@ -59,12 +62,29 @@ func refresh() -> void:
 	_type_label.modulate = Color(0, 0, 0, 0.6)
 	_level_label.visible = inst.upgrade_level > 0
 	_level_label.text = "+%d" % inst.upgrade_level
-	tooltip_text = " " # niepusty tekst jest potrzebny, żeby Godot użył własnego tooltipa
+	_refresh_open_tooltip()
 
 
-func _make_custom_tooltip(_for_text: String) -> Object:
+## Przedmiot: pełny dymek. Pusty slot założony podpowiada, co do niego pasuje;
+## pusty slot plecaka nie ma dymka.
+func _build_tooltip() -> Control:
 	var uid := get_uid()
-	return ItemTooltip.create(uid) if uid != 0 else null
+	if uid != 0:
+		return ItemTooltip.create(uid)
+	if hint_type != "":
+		return HoverTooltip.make_label(tr(hint_type.capitalize()))
+	return null
+
+
+## Zmiana zawartości slotu pod kursorem (ulepszenie, przeniesienie) odświeża otwarty dymek.
+func _refresh_open_tooltip() -> void:
+	if HoverTooltip.current_source() != self:
+		return
+	var content := _build_tooltip()
+	if content != null:
+		HoverTooltip.show_for(self, content)
+	else:
+		HoverTooltip.hide_for(self)
 
 
 # ---------- Myszka ----------

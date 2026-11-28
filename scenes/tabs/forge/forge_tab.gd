@@ -1,18 +1,24 @@
 extends Control
-## Zakładka Forge: crafting (po lewej) i ulepszanie zaznaczonego przedmiotu (po prawej).
-## Bez własnej logiki – korzysta z CraftingSystem i UpgradeSystem. Ulepszać można tylko
-## także założone (statystyki odświeżają się na żywo); zaznaczenie pochodzi z paska ekwipunku.
+## Zakładka Forge: dwie zakładki – Crafting (w środku podział na materiały) i Upgrade
+## (ulepszanie zaznaczonego przedmiotu, także założonego – statystyki odświeżają się na żywo).
+## Bez własnej logiki – korzysta z CraftingSystem i UpgradeSystem. Zaznaczenie pochodzi
+## z paska ekwipunku. Wybrane zakładki zapamiętuje GameState (ui_forge_*).
 
 const CHIP_SCENE: PackedScene = preload("res://scenes/components/resource_chip.tscn")
 const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 
 @onready var _craft_hint: Label = %CraftHint
-@onready var _craft_list: VBoxContainer = %CraftList
+@onready var _main_tabs: TabContainer = %Layout
+@onready var _material_tabs: TabContainer = %MaterialTabs
 
 @onready var _locked_label: Label = %LockedLabel
 @onready var _upgrade_body: Control = %UpgradeBody
 @onready var _upgrade_footer: Control = %UpgradeFooter
 @onready var _selected_label: Label = %SelectedLabel
+@onready var _picture_frame: Control = %PictureFrame
+@onready var _picture_icon: TextureRect = %PictureIcon
+@onready var _picture_swatch: ColorRect = %PictureSwatch
+@onready var _picture_level: Label = %PictureLevel
 @onready var _details: Control = %Details
 @onready var _now_label: Label = %NowLabel
 @onready var _next_label: Label = %NextLabel
@@ -23,12 +29,19 @@ const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 @onready var _result_label: Label = %ResultLabel
 
 var _selected_uid: int = GameState.selected_item_uid
-## id definicji -> {"button": Button, "costs": Array[[chip, material_id, amount]]}
+## id definicji -> {"def", "button": Button, "costs": Array[[chip, material_id, amount]]}
 var _craft_rows: Dictionary = {}
-var _craftable_count: int = -1
+var _craftable_signature: String = "?"
+var _material_ids: Array[String] = [] ## kolejność zakładek materiałów
+var _rebuilding: bool = false
 
 
 func _ready() -> void:
+	_main_tabs.set_tab_title(0, tr("Crafting"))
+	_main_tabs.set_tab_title(1, tr("Upgrade"))
+	_main_tabs.current_tab = clampi(GameState.ui_forge_tab, 0, 1)
+	_main_tabs.tab_changed.connect(func(index: int) -> void: GameState.ui_forge_tab = index)
+	_material_tabs.tab_changed.connect(_on_material_tab_changed)
 	_upgrade_button.pressed.connect(_on_upgrade_pressed)
 	EventBus.materials_changed.connect(func(_id: String, _amount: int) -> void: _on_state_changed())
 	EventBus.schematic_unlocked.connect(func(_id: String) -> void: _on_state_changed())
@@ -42,7 +55,9 @@ func _ready() -> void:
 
 func _on_state_changed() -> void:
 	var craftable := CraftingSystem.craftable_items()
-	if craftable.size() != _craftable_count:
+	var signature := ",".join(craftable.map(func(d: ItemDefinition) -> String: return d.id))
+	if signature != _craftable_signature:
+		_craftable_signature = signature
 		_rebuild_craft_list(craftable)
 	_refresh_craft_rows()
 	_refresh_upgrade()
@@ -50,65 +65,103 @@ func _on_state_changed() -> void:
 
 # ---------- Crafting ----------
 
+func _on_material_tab_changed(index: int) -> void:
+	if not _rebuilding and index >= 0 and index < _material_ids.size():
+		GameState.ui_forge_material = _material_ids[index]
+
+
+## Zakładki materiałów: tylko te, dla których odblokowano już jakiś schemat.
 func _rebuild_craft_list(craftable: Array[ItemDefinition]) -> void:
-	_craftable_count = craftable.size()
+	_rebuilding = true
 	_craft_rows.clear()
-	for child in _craft_list.get_children():
+	_material_ids.clear()
+	for child in _material_tabs.get_children():
+		_material_tabs.remove_child(child)
 		child.queue_free()
 	_craft_hint.text = "" if not craftable.is_empty() \
 		else tr("Defeat monsters to find schematics and materials.")
+	_material_tabs.visible = not craftable.is_empty()
 
+	var by_material := {}
 	for def in craftable:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		_craft_list.add_child(row)
+		if not by_material.has(def.material_id):
+			by_material[def.material_id] = []
+		by_material[def.material_id].append(def)
 
-		var icon := def.get_icon()
-		if icon != null:
-			var picture := TextureRect.new()
-			picture.texture = icon
-			picture.custom_minimum_size = Vector2(28, 28)
-			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			row.add_child(picture)
-		else:
-			var swatch := ColorRect.new()
-			swatch.custom_minimum_size = Vector2(28, 28)
-			swatch.color = def.placeholder_color
-			row.add_child(swatch)
+	for entry in GameConfig.combat.materials:
+		var material := entry as MaterialDefinition
+		if material == null or not by_material.has(material.id):
+			continue
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.name = material.id
+		_material_tabs.add_child(scroll)
+		_material_tabs.set_tab_title(_material_tabs.get_tab_count() - 1, tr(material.display_name))
+		_material_ids.append(material.id)
+		var list := VBoxContainer.new()
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_theme_constant_override("separation", 6)
+		scroll.add_child(list)
+		for def in by_material[material.id]:
+			_add_craft_row(list, def)
 
-		# Nazwa i statystyki w jednej kolumnie (statystyki zawijają się), żeby lista była wąska.
-		var info := VBoxContainer.new()
-		info.custom_minimum_size = Vector2(190, 0)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(info)
+	var wanted := _material_ids.find(GameState.ui_forge_material)
+	if wanted >= 0:
+		_material_tabs.current_tab = wanted
+	_rebuilding = false
 
-		var name_label := Label.new()
-		name_label.text = tr(def.display_name)
-		info.add_child(name_label)
 
-		var stats_label := Label.new()
-		stats_label.text = " · ".join(ItemStats.format_lines(ItemStats.stats_for(def, 0)))
-		stats_label.add_theme_font_size_override("font_size", 13)
-		stats_label.modulate = Color(1, 1, 1, 0.65)
-		stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.add_child(stats_label)
+func _add_craft_row(_craft_list: VBoxContainer, def: ItemDefinition) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_craft_list.add_child(row)
 
-		var costs: Array = []
-		var cost_box := HBoxContainer.new()
-		row.add_child(cost_box)
-		var cost := CraftingSystem.craft_cost(def)
-		for material_id in cost:
-			costs.append([_add_cost_chip(cost_box, str(material_id), int(cost[material_id])), str(material_id), int(cost[material_id])])
+	var icon := def.get_icon()
+	if icon != null:
+		var picture := TextureRect.new()
+		picture.texture = icon
+		picture.custom_minimum_size = Vector2(28, 28)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(picture)
+	else:
+		var swatch := ColorRect.new()
+		swatch.custom_minimum_size = Vector2(28, 28)
+		swatch.color = def.placeholder_color
+		row.add_child(swatch)
 
-		var button := Button.new()
-		button.text = tr("Craft")
-		button.custom_minimum_size = Vector2(110, 40)
-		button.theme_type_variation = &"ActionButton"
-		button.pressed.connect(_on_craft_pressed.bind(def.id))
-		row.add_child(button)
+	# Nazwa i statystyki w jednej kolumnie (statystyki zawijają się), żeby lista była wąska.
+	var info := VBoxContainer.new()
+	info.custom_minimum_size = Vector2(190, 0)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
 
-		_craft_rows[def.id] = {"def": def, "button": button, "costs": costs}
+	var name_label := Label.new()
+	name_label.text = tr(def.display_name)
+	info.add_child(name_label)
+
+	var stats_label := Label.new()
+	stats_label.text = " · ".join(ItemStats.format_lines(ItemStats.stats_for(def, 0)))
+	stats_label.add_theme_font_size_override("font_size", 13)
+	stats_label.modulate = Color(1, 1, 1, 0.65)
+	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(stats_label)
+
+	var costs: Array = []
+	var cost_box := HBoxContainer.new()
+	row.add_child(cost_box)
+	var cost := CraftingSystem.craft_cost(def)
+	for material_id in cost:
+		costs.append([_add_cost_chip(cost_box, str(material_id), int(cost[material_id])), str(material_id), int(cost[material_id])])
+
+	var button := Button.new()
+	button.text = tr("Craft")
+	button.custom_minimum_size = Vector2(110, 40)
+	button.theme_type_variation = &"ActionButton"
+	button.pressed.connect(_on_craft_pressed.bind(def.id))
+	row.add_child(button)
+
+	_craft_rows[def.id] = {"def": def, "button": button, "costs": costs}
 
 
 func _refresh_craft_rows() -> void:
@@ -148,12 +201,14 @@ func _refresh_upgrade() -> void:
 	var inst := GameState.get_item(_selected_uid) if _selected_uid != 0 else null
 	if inst == null:
 		_selected_label.text = tr("Select an item to upgrade it.")
+		_picture_frame.visible = false
 		_details.visible = false
 		_upgrade_button.disabled = true
 		_hint_label.text = ""
 		return
 
 	_selected_label.text = ItemStats.display_name(inst)
+	_set_picture(inst)
 	_details.visible = true
 	var level := inst.upgrade_level
 	var at_max := level >= UpgradeSystem.max_level()
@@ -181,6 +236,19 @@ func _refresh_upgrade() -> void:
 	var status := UpgradeSystem.check(_selected_uid)
 	_upgrade_button.disabled = status != &"ok"
 	_hint_label.text = _reason_text(status)
+
+
+## Grafika wybranego przedmiotu z małym +# w rogu.
+func _set_picture(inst: ItemInstance) -> void:
+	var def := inst.get_definition()
+	var icon := def.get_icon()
+	_picture_frame.visible = true
+	_picture_icon.visible = icon != null
+	_picture_icon.texture = icon
+	_picture_swatch.visible = icon == null
+	_picture_swatch.color = def.placeholder_color
+	_picture_level.visible = inst.upgrade_level > 0
+	_picture_level.text = "+%d" % inst.upgrade_level
 
 
 func _on_upgrade_pressed() -> void:

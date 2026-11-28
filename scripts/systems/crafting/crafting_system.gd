@@ -3,13 +3,13 @@ extends RefCounted
 ## Tworzenie przedmiotów ze schematów i materiałów.
 
 
-## Przedmioty, które gracz może już tworzyć: odblokowany schemat typu
-## i materiał przynajmniej raz zdobyty.
+## Przedmioty, które gracz może już tworzyć: odblokowany schemat tego przedmiotu
+## (id przedmiotu = id schematu) i materiał przynajmniej raz zdobyty.
 static func craftable_items() -> Array[ItemDefinition]:
 	var result: Array[ItemDefinition] = []
 	for entry in GameConfig.items.items:
 		var def := entry as ItemDefinition
-		if def != null and GameState.has_schematic(def.type) and GameState.materials.has(def.material_id):
+		if def != null and GameState.has_schematic(def.id) and GameState.materials.has(def.material_id):
 			result.append(def)
 	return result
 
@@ -26,7 +26,7 @@ static func craft_cost(def: ItemDefinition) -> Dictionary:
 static func check(def: ItemDefinition) -> StringName:
 	if def == null:
 		return &"unknown"
-	if not GameState.has_schematic(def.type):
+	if not GameState.has_schematic(def.id):
 		return &"locked"
 	if InventorySystem.free_slots() == 0:
 		return &"backpack_full"

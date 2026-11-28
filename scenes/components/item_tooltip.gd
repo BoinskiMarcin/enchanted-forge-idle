@@ -17,6 +17,7 @@ static func create(uid: int) -> Control:
 
 
 func _build(inst: ItemInstance) -> void:
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new()) ## tło daje HoverTooltip
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 8)

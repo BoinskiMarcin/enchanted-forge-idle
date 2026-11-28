@@ -9,31 +9,25 @@
 [ext_resource type="Resource" path="res://data/materials/iron_ore.tres" id="iron_ore"]
 [ext_resource type="Texture2D" path="res://assets/characters/male.png" id="3_06dov"]
 [ext_resource type="Resource" uid="uid://dkrtu0mi3flxo" path="res://data/materials/copper_ore.tres" id="4"]
-[ext_resource type="Resource" path="res://data/materials/leather.tres" id="5"]
 [ext_resource type="Resource" path="res://data/materials/arcane_dust.tres" id="arcane_dust"]
-[ext_resource type="Resource" uid="uid://dp44imicf82k2" path="res://data/schematics/sword.tres" id="6"]
-[ext_resource type="Resource" uid="uid://cjqvvxy1rlulg" path="res://data/schematics/shield.tres" id="7"]
-[ext_resource type="Resource" uid="uid://cqbeuka3s28va" path="res://data/schematics/helmet.tres" id="8"]
-[ext_resource type="Resource" uid="uid://dl4md4sbi3n83" path="res://data/schematics/armor.tres" id="9"]
-[ext_resource type="Resource" uid="uid://dsjq4nen0rh43" path="res://data/schematics/pants.tres" id="10"]
-[ext_resource type="Resource" uid="uid://2ua5nd7p1upb" path="res://data/schematics/boots.tres" id="11"]
-[ext_resource type="Resource" uid="uid://dar4j8s5o6cmc" path="res://data/schematics/amulet.tres" id="12"]
-[ext_resource type="Resource" uid="uid://bc6lgnrl1hrc3" path="res://data/schematics/ring.tres" id="13"]
 
 
 [resource]
 script = ExtResource("1")
 player_texture = ExtResource("3_06dov")
 schematic_unlocks = {
-2: PackedStringArray("sword", "shield"),
-5: PackedStringArray("helmet", "armor"),
-8: PackedStringArray("pants", "boots"),
-12: PackedStringArray("amulet", "ring")
+2: PackedStringArray("copper_sword", "copper_shield"),
+5: PackedStringArray("copper_helmet", "copper_armor"),
+8: PackedStringArray("copper_pants", "copper_boots"),
+12: PackedStringArray("copper_amulet", "copper_ring"),
+31: PackedStringArray("iron_sword", "iron_shield"),
+33: PackedStringArray("iron_helmet", "iron_armor"),
+35: PackedStringArray("iron_pants", "iron_boots"),
+37: PackedStringArray("iron_amulet", "iron_ring")
 }
 feature_unlocks = {
 15: PackedStringArray("upgrading"),
 21: PackedStringArray("enchanting")
 }
 zones = [ExtResource("2"), ExtResource("3"), ExtResource("zone3"), ExtResource("zone4"), ExtResource("zone5")]
-materials = [ExtResource("4"), ExtResource("5"), ExtResource("arcane_dust"), ExtResource("iron_ore")]
-schematics = [ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")]
+materials = [ExtResource("4"), ExtResource("iron_ore"), ExtResource("arcane_dust")]

@@ -152,7 +152,7 @@ func _build_possible(def: ItemDefinition, limit: Dictionary) -> void:
 			var row := Label.new()
 			row.text = affix.template_text()
 			row.mouse_filter = Control.MOUSE_FILTER_STOP
-			row.tooltip_text = "\n".join(affix.range_text(int(limit["max_tier"])))
+			HoverTooltip.attach_text(row, "\n".join(affix.range_text(int(limit["max_tier"]))))
 			_possible_list.add_child(row)
 
 

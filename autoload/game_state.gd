@@ -20,6 +20,9 @@ var unlocked_features: Dictionary = {} ## id (String) -> true, np. "upgrading"
 var items: Dictionary = {} ## uid (int) -> ItemInstance
 ## Zaznaczony przedmiot (0 = brak); wspólny dla zakładek, nie jest czyszczony przy zmianie zakładki.
 var selected_item_uid: int = 0
+## Stan interfejsu zakładki Forge (przeżywa przełączanie zakładek głównych).
+var ui_forge_tab: int = 0 ## 0 = Crafting, 1 = Upgrade
+var ui_forge_material: String = "" ## wybrana zakładka materiału w Craftingu
 var next_item_uid: int = 1
 var equipment: Dictionary = {} ## slot (String) -> uid (int); brak klucza = pusty slot
 var backpack: Array = [] ## uid (int) albo 0 = pusty slot; długość = pojemność plecaka

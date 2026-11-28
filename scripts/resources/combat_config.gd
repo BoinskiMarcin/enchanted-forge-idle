@@ -49,7 +49,7 @@ extends Resource
 @export var max_crit_chance: float = 1.0
 
 @export_group("Schematy i odblokowania")
-## poziom -> lista id schematów odblokowywanych za zabicie potwora na tym poziomie
+## poziom -> lista id schematów (= id przedmiotów, np. "iron_sword") odblokowywanych za zabicie potwora na tym poziomie
 @export var schematic_unlocks: Dictionary = {}
 ## poziom -> lista id funkcji (np. "upgrading") odblokowywanych za zabicie potwora na tym poziomie
 @export var feature_unlocks: Dictionary = {}
@@ -59,7 +59,6 @@ extends Resource
 @export var zones: Array = []
 ## Wszystkie materiały i schematy (nazwy, ikony do wyświetlania).
 @export var materials: Array = []
-@export var schematics: Array = []
 
 
 func get_zone(zone_index: int) -> ZoneDefinition:
@@ -71,14 +70,6 @@ func get_zone(zone_index: int) -> ZoneDefinition:
 func get_material(id: String) -> MaterialDefinition:
 	for entry in materials:
 		var def := entry as MaterialDefinition
-		if def != null and def.id == id:
-			return def
-	return null
-
-
-func get_schematic(id: String) -> SchematicDefinition:
-	for entry in schematics:
-		var def := entry as SchematicDefinition
 		if def != null and def.id == id:
 			return def
 	return null
