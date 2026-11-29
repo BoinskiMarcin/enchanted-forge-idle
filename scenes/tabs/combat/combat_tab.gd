@@ -169,17 +169,23 @@ func _set_hp(is_player: bool, hp: float, max_hp: float) -> void:
 	label.text = "%s / %s" % [NumberFormat.short(ceilf(hp)), NumberFormat.short(ceilf(max_hp))]
 
 
+## Blok nie anuluje trafienia, tylko je zmniejsza: zablokowane trafienie miga na niebiesko.
+var _block_pending := {true: false, false: false}
+
+
 func _on_damage_dealt(to_player: bool, _amount: float) -> void:
 	# Krótkie mignięcie portretu trafionej strony: gracz na czerwono, potwór na jasno.
 	var portrait := _player_portrait if to_player else _monster_portrait
-	portrait.modulate = Color(1.8, 0.6, 0.6) if to_player else Color(1.8, 1.8, 1.8)
+	if _block_pending[to_player]:
+		_block_pending[to_player] = false
+		portrait.modulate = Color(0.6, 0.8, 2.0)
+	else:
+		portrait.modulate = Color(1.8, 0.6, 0.6) if to_player else Color(1.8, 1.8, 1.8)
 	create_tween().tween_property(portrait, "modulate", Color.WHITE, 0.15)
 
 
 func _on_attack_blocked(to_player: bool) -> void:
-	var portrait := _player_portrait if to_player else _monster_portrait
-	portrait.modulate = Color(0.6, 0.8, 2.0)
-	create_tween().tween_property(portrait, "modulate", Color.WHITE, 0.15)
+	_block_pending[to_player] = true
 
 
 func _on_attack_dodged(to_player: bool) -> void:
@@ -223,13 +229,13 @@ func _format_stats(damage_min: float, damage_max: float, attack_speed: float) ->
 func _format_player_stats(info: Dictionary) -> String:
 	var lines := _format_stats(info["player_damage_min"], info["player_damage_max"], info["player_attack_speed"])
 	if info["player_armor"] > 0.0:
-		lines.append(tr("Armor") + " " + NumberFormat.short(info["player_armor"]))
-	if info["player_block"] > 0.0:
-		lines.append(tr("Block") + " %d%%" % roundi(info["player_block"] * 100.0))
+		lines.append(tr("Armor") + " %s (%s%%)" % [NumberFormat.short(info["player_armor"]), ItemStats._n(info["player_armor_reduction"] * 100.0)])
+	if info["player_block_rating"] > 0.0:
+		lines.append(tr("Block") + " %s (%s%%)" % [NumberFormat.short(info["player_block_rating"]), ItemStats._n(info["player_block_chance"] * 100.0)])
 	if info["player_crit"] > 0.0:
 		lines.append(tr("Crit") + " %s%%" % ItemStats._n(info["player_crit"] * 100.0))
-	if info["player_dodge"] > 0.0:
-		lines.append(tr("Dodge") + " %s%%" % ItemStats._n(info["player_dodge"] * 100.0))
+	if info["player_dodge_rating"] > 0.0:
+		lines.append(tr("Dodge") + " %s (%s%%)" % [NumberFormat.short(info["player_dodge_rating"]), ItemStats._n(info["player_dodge_chance"] * 100.0)])
 	if info["player_regen"] > 0.0:
 		lines.append(tr("Regen") + " " + NumberFormat.short(info["player_regen"]) + "/s")
 	return "\n".join(lines)

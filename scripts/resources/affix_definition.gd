@@ -18,8 +18,8 @@ enum Mode { ADDED, INCREASED }
 @export var kind: Kind = Kind.PREFIX
 @export var scope: Scope = Scope.GLOBAL
 @export var mode: Mode = Mode.ADDED
-## Statystyka: damage (min i max naraz), attack_speed, armor, max_hp, hp_regen, block_chance,
-## crit_chance, crit_multiplier, dodge, life_leech, boss_damage, move_speed, loot_bonus.
+## Statystyka: damage (min i max naraz), attack_speed, armor, max_hp, hp_regen, block_rating,
+## crit_chance, crit_multiplier, dodge_rating, life_leech, boss_damage, move_speed, loot_bonus.
 @export var stat: String
 ## Wartość podawana w procentach (8 = 8%) i przeliczana na ułamek 0.08 przy liczeniu.
 @export var value_is_percent: bool = false

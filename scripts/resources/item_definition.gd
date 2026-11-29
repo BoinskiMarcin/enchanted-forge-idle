@@ -17,7 +17,7 @@ extends Resource
 @export var placeholder_color: Color = Color.GRAY
 
 ## Statystyki bazowe na +0. Klucze:
-## damage_min, damage_max, attack_speed (miecz), armor, block_chance (ułamek: 0.1 = 10%),
+## damage_min, damage_max, attack_speed (miecz), armor, block_rating (liczba; szansa zależy od strefy),
 ## max_hp, hp_regen (HP na sekundę).
 @export var stats: Dictionary = {}
 ## Statystyki, które NIE rosną z ulepszeniami (np. szybkość ataku miecza).

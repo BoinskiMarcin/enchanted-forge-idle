@@ -42,7 +42,17 @@ extends Resource
 ## Redukcja obrażeń = pancerz / (pancerz + stała * obrażenia trafienia), jak w Path of Exile.
 @export var armor_constant: float = 5.0
 @export var max_armor_reduction: float = 0.9
-## Blok całkowicie anuluje trafienie.
+## Blok i unik to "ratingi" (liczby jak pancerz), a szansa spada z numerem strefy:
+##   szansa = rating / (rating + stała * wzrost^(numer_strefy - 1))
+## Strefa 1 przy stałej 90: rating 10 = ok. 10% szansy. Granica strefy = boss, więc szansa
+## spada tuż po jego pokonaniu. Każdy z nich ma własne parametry.
+@export var block_base_constant: float = 90.0
+@export var block_zone_growth: float = 1.5
+@export var dodge_base_constant: float = 90.0
+@export var dodge_zone_growth: float = 1.5
+## Ułamek obrażeń trafienia, który blok usuwa (liczone przed pancerzem).
+@export var block_damage_reduction: float = 0.5
+## Twarde limity szansy (zabezpieczenie; sam wzór nigdy nie daje 100%).
 @export var max_block_chance: float = 0.75
 ## Unik całkowicie omija atak (sprawdzany przed blokiem).
 @export var max_dodge_chance: float = 0.75

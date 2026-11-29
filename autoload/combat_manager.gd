@@ -111,13 +111,10 @@ func _process_fight(step: float) -> void:
 ## zredukowane pancerzem obrońcy. Kradzież życia leczy atakującego z zadanych obrażeń.
 func _resolve_hit(attacker: Combatant, defender: Combatant, defender_is_player: bool) -> void:
 	var cfg := GameConfig.combat
-	var dodge := DamageCalc.effective_dodge_chance(defender.dodge, cfg)
+	var zone := DamageCalc.zone_number(GameState.current_level, cfg)
+	var dodge := DamageCalc.effective_dodge_chance(defender.dodge_rating, zone, cfg)
 	if dodge > 0.0 and randf() < dodge:
 		EventBus.attack_dodged.emit(defender_is_player)
-		return
-	var block := DamageCalc.effective_block_chance(defender.block_chance, cfg)
-	if block > 0.0 and randf() < block:
-		EventBus.attack_blocked.emit(defender_is_player)
 		return
 	var hit := attacker.roll_damage()
 	var crit := DamageCalc.effective_crit_chance(attacker.crit_chance, cfg)
@@ -125,6 +122,11 @@ func _resolve_hit(attacker: Combatant, defender: Combatant, defender_is_player: 
 		hit *= attacker.crit_multiplier
 	if is_boss_fight and not defender_is_player:
 		hit *= 1.0 + attacker.boss_damage
+	# Blok zmniejsza trafienie (domyślnie o połowę) PRZED pancerzem.
+	var block := DamageCalc.effective_block_chance(defender.block_rating, zone, cfg)
+	if block > 0.0 and randf() < block:
+		hit = DamageCalc.after_block(hit, cfg)
+		EventBus.attack_blocked.emit(defender_is_player)
 	var amount := DamageCalc.mitigated(hit, defender.armor, cfg)
 	defender.take_damage(amount)
 	EventBus.damage_dealt.emit(defender_is_player, amount)
@@ -278,6 +280,7 @@ func _pick_monster(zone: ZoneDefinition) -> MonsterDefinition:
 func _build_info() -> Dictionary:
 	var cfg := GameConfig.combat
 	var level := GameState.current_level
+	var zone := DamageCalc.zone_number(level, cfg)
 	return {
 		"level": level,
 		"zone_index": LevelScaling.zone_index(level, cfg),
@@ -294,10 +297,13 @@ func _build_info() -> Dictionary:
 		"player_damage_max": player.damage_max,
 		"player_attack_speed": player.attack_speed,
 		"player_armor": player.armor,
-		"player_block": player.block_chance,
+		"player_block_rating": player.block_rating,
+		"player_block_chance": DamageCalc.effective_block_chance(player.block_rating, zone, cfg),
+		"player_armor_reduction": DamageCalc.armor_reduction(player.armor, monster.damage_max, cfg),
 		"player_regen": player.hp_regen,
 		"player_crit": player.crit_chance,
-		"player_dodge": player.dodge,
+		"player_dodge_rating": player.dodge_rating,
+		"player_dodge_chance": DamageCalc.effective_dodge_chance(player.dodge_rating, zone, cfg),
 		"monster_hp": monster.hp,
 		"monster_max_hp": monster.max_hp,
 		"monster_damage_min": monster.damage_min,

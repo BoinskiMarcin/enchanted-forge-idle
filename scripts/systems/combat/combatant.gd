@@ -3,7 +3,7 @@ extends RefCounted
 ## Jedna strona walki (gracz lub potwór). Nie zna UI ani EventBus –
 ## tylko liczy HP i własny cooldown ataku.
 ## Statystyki: max_hp, damage_min, damage_max, attack_speed oraz opcjonalnie
-## armor, block_chance (ułamek) i hp_regen (HP/s).
+## armor, block_rating, dodge_rating i hp_regen (HP/s).
 
 var max_hp: float
 var hp: float
@@ -11,11 +11,11 @@ var damage_min: float
 var damage_max: float
 var attack_speed: float
 var armor: float
-var block_chance: float
+var block_rating: float
 var hp_regen: float
 var crit_chance: float
 var crit_multiplier: float
-var dodge: float
+var dodge_rating: float
 var life_leech: float
 var boss_damage: float
 var move_speed: float
@@ -45,11 +45,11 @@ func _apply_stats(stats: Dictionary) -> void:
 	damage_max = maxf(stats["damage_max"], damage_min)
 	attack_speed = maxf(stats["attack_speed"], 0.01)
 	armor = stats.get("armor", 0.0)
-	block_chance = stats.get("block_chance", 0.0)
+	block_rating = stats.get("block_rating", 0.0)
 	hp_regen = stats.get("hp_regen", 0.0)
 	crit_chance = stats.get("crit_chance", 0.0)
 	crit_multiplier = stats.get("crit_multiplier", 1.0)
-	dodge = stats.get("dodge", 0.0)
+	dodge_rating = stats.get("dodge_rating", 0.0)
 	life_leech = stats.get("life_leech", 0.0)
 	boss_damage = stats.get("boss_damage", 0.0)
 	move_speed = stats.get("move_speed", 0.0)

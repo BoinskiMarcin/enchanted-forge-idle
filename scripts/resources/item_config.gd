@@ -41,6 +41,10 @@ extends Resource
 ## Koszt dodania jednego affixa. Przelosowanie kompletu kosztuje: ten koszt * liczba affixów.
 @export var enchant_add_cost: int = 5
 
+@export_group("Salvage")
+## Jaka część łącznego kosztu przedmiotu wraca po jego rozbiciu (0.5 = 50%, zaokrąglone w dół).
+@export_range(0.0, 1.0, 0.05) var salvage_refund: float = 0.5
+
 @export_group("Zawartość")
 ## Wszystkie definicje przedmiotów (ItemDefinition).
 @export var items: Array = []

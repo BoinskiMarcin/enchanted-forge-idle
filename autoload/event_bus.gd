@@ -61,6 +61,8 @@ signal item_upgraded(uid: int, result: StringName, new_level: int)
 @warning_ignore("unused_signal")
 signal item_enchanted(uid: int, rerolled: bool)
 @warning_ignore("unused_signal")
+signal item_salvaged(uid: int, refund: Dictionary)
+@warning_ignore("unused_signal")
 signal player_stats_changed(info: Dictionary)
 ## Komunikat dla gracza o nieudanej operacji (&"backpack_full", &"wrong_slot").
 @warning_ignore("unused_signal")

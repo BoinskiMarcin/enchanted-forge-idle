@@ -22,7 +22,7 @@
 [ext_resource type="Resource" path="res://data/affixes/item_armor.tres" id="aff_item_armor"]
 [ext_resource type="Resource" path="res://data/affixes/item_armor_inc.tres" id="aff_item_armor_inc"]
 [ext_resource type="Resource" path="res://data/affixes/life.tres" id="aff_life"]
-[ext_resource type="Resource" path="res://data/affixes/block_chance.tres" id="aff_block_chance"]
+[ext_resource type="Resource" path="res://data/affixes/block_rating.tres" id="aff_block_rating"]
 [ext_resource type="Resource" path="res://data/affixes/damage.tres" id="aff_damage"]
 [ext_resource type="Resource" path="res://data/affixes/damage_inc.tres" id="aff_damage_inc"]
 [ext_resource type="Resource" path="res://data/affixes/armor_inc.tres" id="aff_armor_inc"]
@@ -35,7 +35,7 @@
 [ext_resource type="Resource" path="res://data/affixes/move_speed.tres" id="aff_move_speed"]
 [ext_resource type="Resource" path="res://data/affixes/loot_bonus.tres" id="aff_loot_bonus"]
 [ext_resource type="Resource" path="res://data/affixes/life_leech.tres" id="aff_life_leech"]
-[ext_resource type="Resource" path="res://data/affixes/dodge.tres" id="aff_dodge"]
+[ext_resource type="Resource" path="res://data/affixes/dodge_rating.tres" id="aff_dodge_rating"]
 [ext_resource type="Resource" path="res://data/affixes/boss_damage.tres" id="aff_boss_damage"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/empty_sword.png" id="empty_sword"]
@@ -69,7 +69,7 @@ upgrade_success_chances = PackedFloat32Array(1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.
 downgrade_from_level = 7
 downgrade_chance = 0.5
 items = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("iron_sword"), ExtResource("iron_shield"), ExtResource("iron_helmet"), ExtResource("iron_armor"), ExtResource("iron_pants"), ExtResource("iron_boots"), ExtResource("iron_amulet"), ExtResource("iron_ring")]
-affixes = [ExtResource("aff_item_damage"), ExtResource("aff_item_damage_inc"), ExtResource("aff_item_armor"), ExtResource("aff_item_armor_inc"), ExtResource("aff_life"), ExtResource("aff_block_chance"), ExtResource("aff_damage"), ExtResource("aff_damage_inc"), ExtResource("aff_armor_inc"), ExtResource("aff_item_attack_speed_inc"), ExtResource("aff_item_crit_chance"), ExtResource("aff_attack_speed_inc"), ExtResource("aff_crit_chance_inc"), ExtResource("aff_crit_damage"), ExtResource("aff_hp_regen"), ExtResource("aff_move_speed"), ExtResource("aff_loot_bonus"), ExtResource("aff_life_leech"), ExtResource("aff_dodge"), ExtResource("aff_boss_damage")]
+affixes = [ExtResource("aff_item_damage"), ExtResource("aff_item_damage_inc"), ExtResource("aff_item_armor"), ExtResource("aff_item_armor_inc"), ExtResource("aff_life"), ExtResource("aff_block_rating"), ExtResource("aff_damage"), ExtResource("aff_damage_inc"), ExtResource("aff_armor_inc"), ExtResource("aff_item_attack_speed_inc"), ExtResource("aff_item_crit_chance"), ExtResource("aff_attack_speed_inc"), ExtResource("aff_crit_chance_inc"), ExtResource("aff_crit_damage"), ExtResource("aff_hp_regen"), ExtResource("aff_move_speed"), ExtResource("aff_loot_bonus"), ExtResource("aff_life_leech"), ExtResource("aff_dodge_rating"), ExtResource("aff_boss_damage")]
 empty_slot_icons = {
 "sword": ExtResource("empty_sword"),
 "shield": ExtResource("empty_shield"),

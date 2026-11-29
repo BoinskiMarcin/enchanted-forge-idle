@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "item_crit_chance"
 display_text = "+%s Item Crit Chance"
-kind = 1
+kind = 0
 scope = 0
 mode = 0
 stat = "crit_chance"

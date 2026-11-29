@@ -184,3 +184,84 @@ custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_type_variation = &"ActionButton"
 text = "Upgrade"
+
+[node name="Salvage" type="VBoxContainer" parent="Margin/Backing/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SalvageInfo" type="Label" parent="Margin/Backing/Layout/Salvage"]
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.7)
+text = "Break down an item from your backpack and get back part of its materials, including upgrades and enchants."
+autowrap_mode = 3
+
+[node name="SalvageRow" type="HBoxContainer" parent="Margin/Backing/Layout/Salvage"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SalvageFrame" type="PanelContainer" parent="Margin/Backing/Layout/Salvage/SalvageRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ItemSlotPanel"
+
+[node name="SalvageSwatch" type="ColorRect" parent="Margin/Backing/Layout/Salvage/SalvageRow/SalvageFrame"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="SalvageIcon" type="TextureRect" parent="Margin/Backing/Layout/Salvage/SalvageRow/SalvageFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SalvageLevel" type="Label" parent="Margin/Backing/Layout/Salvage/SalvageRow/SalvageFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="SalvageName" type="Label" parent="Margin/Backing/Layout/Salvage/SalvageRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="SalvageGainRow" type="HBoxContainer" parent="Margin/Backing/Layout/Salvage"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="GainTitle" type="Label" parent="Margin/Backing/Layout/Salvage/SalvageGainRow"]
+layout_mode = 2
+text = "You get:"
+
+[node name="SalvageChips" type="HBoxContainer" parent="Margin/Backing/Layout/Salvage/SalvageGainRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SalvageSpacer" type="Control" parent="Margin/Backing/Layout/Salvage"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SalvageHint" type="Label" parent="Margin/Backing/Layout/Salvage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.7)
+autowrap_mode = 3
+
+[node name="SalvageButton" type="Button" parent="Margin/Backing/Layout/Salvage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+text = "Salvage"

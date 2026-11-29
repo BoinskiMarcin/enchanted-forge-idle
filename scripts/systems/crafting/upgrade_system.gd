@@ -30,11 +30,16 @@ static func max_level() -> int:
 
 ## Koszt ulepszenia z aktualnego poziomu: koszt craftingu * factor * multiplier^poziom.
 static func upgrade_cost(inst: ItemInstance) -> Dictionary:
+	return upgrade_cost_at(inst.get_definition(), inst.upgrade_level)
+
+
+## Koszt ulepszenia przedmiotu danego typu z poziomu `level` na level + 1.
+static func upgrade_cost_at(def: ItemDefinition, level: int) -> Dictionary:
 	var cfg := GameConfig.items
 	var result := {}
-	var base_cost := CraftingSystem.craft_cost(inst.get_definition())
+	var base_cost := CraftingSystem.craft_cost(def)
 	for id in base_cost:
-		var amount := float(base_cost[id]) * cfg.upgrade_cost_factor * pow(cfg.upgrade_cost_multiplier, inst.upgrade_level)
+		var amount := float(base_cost[id]) * cfg.upgrade_cost_factor * pow(cfg.upgrade_cost_multiplier, level)
 		result[id] = maxi(1, ceili(amount))
 	return result
 

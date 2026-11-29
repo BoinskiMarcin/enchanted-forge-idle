@@ -28,6 +28,18 @@ const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 @onready var _hint_label: Label = %HintLabel
 @onready var _result_label: Label = %ResultLabel
 
+@onready var _salvage_frame: Control = %SalvageFrame
+@onready var _salvage_icon: TextureRect = %SalvageIcon
+@onready var _salvage_swatch: ColorRect = %SalvageSwatch
+@onready var _salvage_level: Label = %SalvageLevel
+@onready var _salvage_name: Label = %SalvageName
+@onready var _salvage_gain_row: Control = %SalvageGainRow
+@onready var _salvage_chips: HBoxContainer = %SalvageChips
+@onready var _salvage_hint: Label = %SalvageHint
+@onready var _salvage_button: Button = %SalvageButton
+## Przedmiot z ulepszeniami/affixami wymaga drugiego kliknięcia (potwierdzenie).
+var _salvage_armed_uid: int = 0
+
 var _selected_uid: int = GameState.selected_item_uid
 ## id definicji -> {"def", "button": Button, "costs": Array[[chip, material_id, amount]]}
 var _craft_rows: Dictionary = {}
@@ -39,7 +51,9 @@ var _rebuilding: bool = false
 func _ready() -> void:
 	_main_tabs.set_tab_title(0, tr("Crafting"))
 	_main_tabs.set_tab_title(1, tr("Upgrade"))
-	_main_tabs.current_tab = clampi(GameState.ui_forge_tab, 0, 1)
+	_main_tabs.set_tab_title(2, tr("Salvage"))
+	_main_tabs.current_tab = clampi(GameState.ui_forge_tab, 0, 2)
+	_salvage_button.pressed.connect(_on_salvage_pressed)
 	_main_tabs.tab_changed.connect(func(index: int) -> void: GameState.ui_forge_tab = index)
 	_material_tabs.tab_changed.connect(_on_material_tab_changed)
 	_upgrade_button.pressed.connect(_on_upgrade_pressed)
@@ -61,6 +75,7 @@ func _on_state_changed() -> void:
 		_rebuild_craft_list(craftable)
 	_refresh_craft_rows()
 	_refresh_upgrade()
+	_refresh_salvage()
 
 
 # ---------- Crafting ----------
@@ -186,7 +201,9 @@ func _on_craft_pressed(definition_id: String) -> void:
 func _on_item_selected(uid: int) -> void:
 	_selected_uid = uid
 	_result_label.text = ""
+	_salvage_armed_uid = 0
 	_refresh_upgrade()
+	_refresh_salvage()
 
 
 func _refresh_upgrade() -> void:
@@ -249,6 +266,55 @@ func _set_picture(inst: ItemInstance) -> void:
 	_picture_swatch.color = def.placeholder_color
 	_picture_level.visible = inst.upgrade_level > 0
 	_picture_level.text = "+%d" % inst.upgrade_level
+
+
+# ---------- Salvage ----------
+
+func _refresh_salvage() -> void:
+	for child in _salvage_chips.get_children():
+		child.queue_free()
+	var inst := GameState.get_item(_selected_uid) if _selected_uid != 0 else null
+	if inst == null:
+		_salvage_frame.visible = false
+		_salvage_gain_row.visible = false
+		_salvage_name.text = tr("Select an item to salvage it.")
+		_salvage_hint.text = ""
+		_salvage_button.disabled = true
+		_salvage_button.text = tr("Salvage")
+		return
+	var def := inst.get_definition()
+	var icon := def.get_icon()
+	_salvage_frame.visible = true
+	_salvage_icon.visible = icon != null
+	_salvage_icon.texture = icon
+	_salvage_swatch.visible = icon == null
+	_salvage_swatch.color = def.placeholder_color
+	_salvage_level.visible = inst.upgrade_level > 0
+	_salvage_level.text = "+%d" % inst.upgrade_level
+	_salvage_name.text = ItemStats.display_name(inst)
+
+	var refund := SalvageSystem.refund(inst)
+	_salvage_gain_row.visible = true
+	for material_id in refund:
+		_add_cost_chip(_salvage_chips, str(material_id), int(refund[material_id]))
+
+	var status := SalvageSystem.check(_selected_uid)
+	_salvage_button.disabled = status != &"ok"
+	_salvage_hint.text = tr("Unequip the item first.") if status == &"equipped" else ""
+	var armed := _salvage_armed_uid == _selected_uid
+	_salvage_button.text = tr("Click again to confirm") if armed else tr("Salvage")
+
+
+func _on_salvage_pressed() -> void:
+	var inst := GameState.get_item(_selected_uid) if _selected_uid != 0 else null
+	if inst == null:
+		return
+	if SalvageSystem.is_invested(inst) and _salvage_armed_uid != _selected_uid:
+		_salvage_armed_uid = _selected_uid
+		_refresh_salvage()
+		return
+	_salvage_armed_uid = 0
+	SalvageSystem.salvage(_selected_uid)
 
 
 func _on_upgrade_pressed() -> void:

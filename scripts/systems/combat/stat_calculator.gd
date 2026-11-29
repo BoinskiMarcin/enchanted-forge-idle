@@ -14,11 +14,11 @@ static func player_stats(cfg: CombatConfig) -> Dictionary:
 		"damage_max": cfg.player_base_damage,
 		"attack_speed": cfg.player_base_attack_speed,
 		"armor": 0.0,
-		"block_chance": 0.0,
+		"block_rating": 0.0,
 		"hp_regen": 0.0,
 		"crit_chance": 0.0, ## ułamek; bazę daje miecz (statystyka przedmiotu)
 		"crit_multiplier": cfg.player_base_crit_multiplier,
-		"dodge": 0.0,
+		"dodge_rating": 0.0, ## rating; szansa zależy od strefy (DamageCalc)
 		"life_leech": 0.0, ## ułamek zadanych obrażeń
 		"boss_damage": 0.0, ## ułamek: dodatkowe obrażenia przeciw bossom
 		"move_speed": 0.0, ## ułamek: skraca pauzę po zabiciu potwora
