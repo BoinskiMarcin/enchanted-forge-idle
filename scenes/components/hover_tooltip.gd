@@ -9,8 +9,6 @@ extends CanvasLayer
 ##   HoverTooltip.attach(control, func(): return ItemTooltip.create(uid))  # dowolna zawartość
 ## Element musi odbierać mysz (mouse_filter != IGNORE).
 
-const BACKGROUND := Color(0.09, 0.1, 0.13, 1.0)
-const BORDER := Color(0.45, 0.5, 0.6, 1.0)
 const CURSOR_OFFSET := Vector2(16, 18)
 
 static var _instance: HoverTooltip
@@ -65,15 +63,22 @@ static func _get_instance(anchor: Node) -> HoverTooltip:
 func _ready() -> void:
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.visible = false
+	add_child(_panel)
+	_restyle()
+	UiTheme.changed.connect(_restyle)
+
+
+## Dymek jest w osobnej warstwie, więc ma własny, nieprzezroczysty styl z aktualnej palety.
+func _restyle() -> void:
+	var palette := UiTheme.palette
 	var style := StyleBoxFlat.new()
-	style.bg_color = BACKGROUND
-	style.border_color = BORDER
+	style.bg_color = palette.panel_raised
+	style.border_color = UiTheme.accent
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(4)
 	style.set_content_margin_all(8)
 	_panel.add_theme_stylebox_override("panel", style)
-	_panel.visible = false
-	add_child(_panel)
 
 
 func _show(source: Control, content: Control) -> void:

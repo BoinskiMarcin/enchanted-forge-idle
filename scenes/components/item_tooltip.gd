@@ -46,7 +46,7 @@ func _build(inst: ItemInstance) -> void:
 	if not affix_lines.is_empty():
 		var affixes := Label.new()
 		affixes.text = "\n".join(affix_lines)
-		affixes.modulate = Color(0.55, 0.7, 1.0)
+		affixes.modulate = UiTheme.palette.magic.lightened(0.35)
 		box.add_child(affixes)
 
 	if compare != null:

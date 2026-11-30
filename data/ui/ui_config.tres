@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UiConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ui_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/ui_palette.gd" id="5"]
+[ext_resource type="Resource" path="res://data/ui/palettes/forge_ember.tres" id="2"]
+[ext_resource type="Resource" path="res://data/ui/palettes/arcane_blue.tres" id="3"]
+[ext_resource type="Resource" path="res://data/ui/palettes/slate.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+palettes = Array[ExtResource("5")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+default_palette = ExtResource("2")
+default_frame_style = 0
+default_per_tab_accent = true

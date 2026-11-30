@@ -14,6 +14,8 @@ var _button_group := ButtonGroup.new()
 var _tab_instances: Dictionary = {}  # id -> Control
 var _current_id: StringName = &""
 var _tab_background: TextureRect
+var _settings: Control
+const SETTINGS_SCRIPT := preload("res://scenes/components/settings_panel.gd")
 
 
 func _ready() -> void:
@@ -27,6 +29,7 @@ func _ready() -> void:
 	_tab_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(_tab_background)
 	_build_buttons()
+	_build_settings()
 	var first := _first_tab_id()
 	if first != &"":
 		_open_tab(first)
@@ -70,6 +73,21 @@ func _build_buttons() -> void:
 		button.set_meta("tab_id", tab.id)
 
 
+## Przycisk ustawień na dole paska i okno ustawień (nakładka na całą grę).
+func _build_settings() -> void:
+	_settings = Control.new()
+	_settings.set_script(SETTINGS_SCRIPT)
+	add_child(_settings)
+	_settings.visible = false
+	var button := Button.new()
+	button.text = tr("Settings")
+	button.custom_minimum_size = Vector2(0, 44)
+	button.theme_type_variation = &"TabButton"
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.pressed.connect(func() -> void: _settings.visible = true)
+	_bottom_buttons.add_child(button)
+
+
 func _first_tab_id() -> StringName:
 	for def in registry.tabs:
 		var tab := def as TabDefinition
@@ -110,7 +128,7 @@ func _open_tab(id: StringName) -> void:
 	_tab_background.visible = definition.background != null
 	_bottom_panel.visible = definition.show_inventory
 	_sync_button_state(id)
-	# Zaznaczenia przedmiotów są osobne dla każdej zakładki, więc zmiana zakładki je czyści.
+	UiTheme.set_active_tab(id) ## akcent zależny od zakładki
 	EventBus.active_tab_changed.emit(id)
 
 
@@ -118,5 +136,5 @@ func _sync_button_state(id: StringName) -> void:
 	for container in [_top_buttons, _bottom_buttons]:
 		for child in container.get_children():
 			var button := child as Button
-			if button != null and button.get_meta("tab_id", &"") == id:
-				button.set_pressed_no_signal(true)
+			if button != null and button.has_meta("tab_id"):
+				button.set_pressed_no_signal(button.get_meta("tab_id") == id)

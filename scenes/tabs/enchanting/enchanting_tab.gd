@@ -4,7 +4,6 @@ extends Control
 ## z paska ekwipunku (EventBus.item_selected), tak samo jak w Kuźni.
 
 const CHIP_SCENE: PackedScene = preload("res://scenes/components/resource_chip.tscn")
-const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 
 @onready var _selected_label: Label = %SelectedLabel
 @onready var _slots_label: Label = %SlotsLabel
@@ -102,7 +101,7 @@ func _rebuild_cost(inst: ItemInstance) -> void:
 			def.placeholder_color if def else Color.GRAY,
 			tr(def.display_name) if def else str(material_id),
 			NumberFormat.short(float(cost[material_id])))
-		chip.modulate = Color.WHITE if GameState.get_material(str(material_id)) >= int(cost[material_id]) else COLOR_NO_FUNDS
+		chip.modulate = Color.WHITE if GameState.get_material(str(material_id)) >= int(cost[material_id]) else UiTheme.palette.negative.lightened(0.2)
 
 
 func _on_button_pressed() -> void:

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UiPalette" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ui_palette.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"slate"
+display_name = "Slate"
+background = Color(0.0902, 0.0941, 0.1020, 1)
+panel = Color(0.1216, 0.1255, 0.1333, 1)
+panel_raised = Color(0.1647, 0.1725, 0.1843, 1)
+panel_inset = Color(0.0706, 0.0745, 0.0784, 1)
+border = Color(0.2392, 0.2510, 0.2706, 1)
+border_strong = Color(0.0314, 0.0353, 0.0392, 1)
+text = Color(0.9098, 0.9098, 0.9098, 1)
+text_dim = Color(0.6039, 0.6118, 0.6275, 1)
+text_on_accent = Color(0.0627, 0.0627, 0.0627, 1)
+accent = Color(0.3725, 0.6588, 0.9098, 1)
+positive = Color(0.3608, 0.7216, 0.3608, 1)
+negative = Color(0.8510, 0.3255, 0.3098, 1)
+warning = Color(0.9020, 0.7059, 0.1333, 1)
+info = Color(0.3725, 0.6588, 0.9098, 1)
+magic = Color(0.6902, 0.5412, 0.9098, 1)
+tab_accents = {&"combat": Color(0.8510, 0.3255, 0.3098, 1), &"forge": Color(0.9020, 0.7059, 0.1333, 1), &"enchanting": Color(0.6902, 0.5412, 0.9098, 1), &"premium": Color(0.9020, 0.7059, 0.1333, 1)}

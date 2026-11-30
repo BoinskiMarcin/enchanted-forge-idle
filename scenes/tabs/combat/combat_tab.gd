@@ -33,29 +33,7 @@ extends Control
 var _demotion_note: String = ""
 
 
-## Kolory pasków: wypełnienie i tło (tymczasowo w kodzie; docelowo do ui_theme.tres).
-const BAR_COLORS := {
-	"player": Color(0.30, 0.72, 0.38),
-	"monster": Color(0.82, 0.28, 0.25),
-	"boss_timer": Color(0.90, 0.68, 0.22),
-}
-const BAR_BACKGROUND := Color(0.08, 0.08, 0.1, 0.85)
-
-
-func _style_bar(bar: ProgressBar, fill: Color) -> void:
-	for pair in [["fill", fill], ["background", BAR_BACKGROUND]]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = pair[1]
-		box.set_corner_radius_all(3)
-		box.set_border_width_all(1)
-		box.border_color = Color(0, 0, 0, 0.6)
-		bar.add_theme_stylebox_override(pair[0], box)
-
-
 func _ready() -> void:
-	_style_bar(_player_hp_bar, BAR_COLORS["player"])
-	_style_bar(_monster_hp_bar, BAR_COLORS["monster"])
-	_style_bar(_boss_timer_bar, BAR_COLORS["boss_timer"])
 	_prev_button.pressed.connect(func() -> void: GameState.set_level(GameState.current_level - 1))
 	_next_button.pressed.connect(func() -> void: GameState.set_level(GameState.current_level + 1))
 	_boss_button.pressed.connect(_on_boss_pressed)

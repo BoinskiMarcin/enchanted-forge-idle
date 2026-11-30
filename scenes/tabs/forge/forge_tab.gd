@@ -5,7 +5,6 @@ extends Control
 ## z paska ekwipunku. Wybrane zakładki zapamiętuje GameState (ui_forge_*).
 
 const CHIP_SCENE: PackedScene = preload("res://scenes/components/resource_chip.tscn")
-const COLOR_NO_FUNDS := Color(1.0, 0.55, 0.55)
 
 @onready var _craft_hint: Label = %CraftHint
 @onready var _main_tabs: TabContainer = %Layout
@@ -187,7 +186,7 @@ func _refresh_craft_rows() -> void:
 		button.disabled = status != &"ok"
 		button.tooltip_text = _reason_text(status)
 		for cost in entry["costs"]:
-			(cost[0] as Control).modulate = Color.WHITE if GameState.get_material(cost[1]) >= cost[2] else COLOR_NO_FUNDS
+			(cost[0] as Control).modulate = Color.WHITE if GameState.get_material(cost[1]) >= cost[2] else UiTheme.palette.negative.lightened(0.2)
 
 
 func _on_craft_pressed(definition_id: String) -> void:
@@ -239,7 +238,7 @@ func _refresh_upgrade() -> void:
 		var cost := UpgradeSystem.upgrade_cost(inst)
 		for material_id in cost:
 			var chip := _add_cost_chip(_cost_chips, str(material_id), int(cost[material_id]))
-			chip.modulate = Color.WHITE if GameState.get_material(str(material_id)) >= int(cost[material_id]) else COLOR_NO_FUNDS
+			chip.modulate = Color.WHITE if GameState.get_material(str(material_id)) >= int(cost[material_id]) else UiTheme.palette.negative.lightened(0.2)
 
 	if at_max:
 		_chance_label.text = ""
@@ -325,13 +324,13 @@ func _on_item_upgraded(_uid: int, result: StringName, new_level: int) -> void:
 	match result:
 		&"success":
 			_result_label.text = tr("Success! The item is now +%d.") % new_level
-			_result_label.modulate = Color(0.5, 0.9, 0.5)
+			_result_label.modulate = UiTheme.palette.positive.lightened(0.2)
 		&"downgraded":
 			_result_label.text = tr("The upgrade failed and the item dropped to +%d.") % new_level
-			_result_label.modulate = Color(0.95, 0.5, 0.45)
+			_result_label.modulate = UiTheme.palette.negative.lightened(0.1)
 		_:
 			_result_label.text = tr("The upgrade failed.")
-			_result_label.modulate = Color(0.95, 0.75, 0.4)
+			_result_label.modulate = UiTheme.palette.warning
 
 
 # ---------- Pomocnicze ----------

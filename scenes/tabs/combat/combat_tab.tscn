@@ -130,6 +130,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="PlayerHpBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel"]
+theme_type_variation = &"HpBar"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
@@ -185,6 +186,7 @@ text = "Boss: 30 s"
 horizontal_alignment = 1
 
 [node name="BossTimerBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/Middle/BossTimerBox"]
+theme_type_variation = &"BossBar"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
@@ -238,6 +240,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="MonsterHpBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel"]
+theme_type_variation = &"EnemyBar"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2

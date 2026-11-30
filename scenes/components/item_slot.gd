@@ -19,6 +19,8 @@ var hint_type: String = ""
 
 func _ready() -> void:
 	HoverTooltip.attach(self, _build_tooltip)
+	_frame.border_color = UiTheme.accent
+	UiTheme.changed.connect(func() -> void: _frame.border_color = UiTheme.accent)
 
 
 func setup(slot_ref: Dictionary) -> void:

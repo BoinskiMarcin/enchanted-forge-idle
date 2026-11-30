@@ -21,6 +21,7 @@ EventBus="*uid://ngr8mftpciuf"
 GameConfig="*uid://drdgr3mosbai0"
 GameState="*uid://qxl0d6h3lceq"
 CombatManager="*uid://dtared0wo116p"
+UiTheme="*res://autoload/ui_theme.gd"
 
 [display]
 
@@ -30,6 +31,10 @@ window/size/window_width_override=1600
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom="res://assets/ui/ui_theme.tres"
 
 [physics]
 

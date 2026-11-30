@@ -26,13 +26,14 @@ grow_vertical = 2
 [node name="Sidebar" type="PanelContainer" parent="Layout"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
+theme_type_variation = &"SidebarPanel"
 
 [node name="Margin" type="MarginContainer" parent="Layout/Sidebar"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
 [node name="SidebarLayout" type="VBoxContainer" parent="Layout/Sidebar/Margin"]
 layout_mode = 2
@@ -54,7 +55,14 @@ theme_override_constants/separation = 6
 [node name="RightColumn" type="VBoxContainer" parent="Layout"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 4
+theme_override_constants/separation = 0
+
+[node name="ResourceStrip" type="PanelContainer" parent="Layout/RightColumn"]
+layout_mode = 2
+theme_type_variation = &"TopBarPanel"
+
+[node name="ResourceBar" parent="Layout/RightColumn/ResourceStrip" instance=ExtResource("3")]
+layout_mode = 2
 
 [node name="TabContent" type="Control" parent="Layout/RightColumn"]
 unique_name_in_owner = true
@@ -65,10 +73,7 @@ size_flags_vertical = 3
 [node name="BottomPanel" type="VBoxContainer" parent="Layout/RightColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="ResourceBar" parent="Layout/RightColumn/BottomPanel" instance=ExtResource("3")]
-layout_mode = 2
+theme_override_constants/separation = 0
 
 [node name="InventoryBar" parent="Layout/RightColumn/BottomPanel" instance=ExtResource("4")]
 layout_mode = 2
