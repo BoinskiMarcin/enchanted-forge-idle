@@ -6,8 +6,9 @@ extends RefCounted
 ##
 ## Warianty typów (theme_type_variation) używane w scenach:
 ##   PanelContainer: CardPanel, InsetPanel, TranslucentPanel, ItemSlotPanel,
-##                   SidebarPanel, TopBarPanel, BottomBarPanel
-##   Button:         ActionButton, PremiumButton, TabButton
+##                   SidebarPanel, TopBarPanel, BottomBarPanel,
+##                   UnitCardPlayer/Enemy/Boss, UnitNameBarPlayer/Enemy/Boss
+##   Button:         ActionButton, PremiumButton, TabButton, SegmentButton, ToggleButton
 ##   ProgressBar:    HpBar, EnemyBar, BossBar
 ##   Label:          TitleLabel, HeaderLabel, DimLabel, PositiveLabel, NegativeLabel, WarningLabel
 
@@ -65,6 +66,26 @@ static func _box(bg: Color, border: Color, frame: int, opts: Dictionary = {}) ->
 	return s
 
 
+const SCROLL_WIDTH: int = 12
+
+
+## Stylebox paska przewijania o szerokości SCROLL_WIDTH; inset zmniejsza rysowany prostokąt
+## (uchwyt węższy od ścieżki). Minimalna długość uchwytu to 40 px.
+static func _scroll_box(color: Color, inset: int, min_len: float = 0.0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color
+	s.set_corner_radius_all(SCROLL_WIDTH / 2 - inset)
+	s.content_margin_left = SCROLL_WIDTH / 2.0
+	s.content_margin_right = SCROLL_WIDTH / 2.0
+	s.content_margin_top = min_len / 2.0
+	s.content_margin_bottom = min_len / 2.0
+	s.expand_margin_left = -inset
+	s.expand_margin_right = -inset
+	s.expand_margin_top = -inset
+	s.expand_margin_bottom = -inset
+	return s
+
+
 static func _variation(t: Theme, name: StringName, base: StringName) -> void:
 	t.set_type_variation(name, base)
 
@@ -118,6 +139,21 @@ static func _panels(t: Theme, p: UiPalette, frame: int) -> void:
 
 	_variation(t, &"InsetPanel", &"PanelContainer")
 	t.set_stylebox("panel", "InsetPanel", _box(p.panel_inset, edge, frame, {"margins": Vector4(8, 6, 8, 6)}))
+
+	# Karty postaci w walce: ciemne, nieprzezroczyste tło o stałym rozmiarze, obwódka wg roli
+	# (gracz zielona, wróg czerwona, boss złota) i pasek z nazwą u góry.
+	var roles := {&"Player": p.positive, &"Enemy": p.negative, &"Boss": p.warning}
+	for role in roles:
+		var color: Color = roles[role]
+		var width := 3 if role == &"Boss" else 2
+		var card_name := StringName("UnitCard" + role)
+		_variation(t, card_name, &"PanelContainer")
+		t.set_stylebox("panel", card_name, _box(p.panel_inset.darkened(0.1), color.darkened(0.15), frame,
+			{"sides": Vector4i(width, width, width, width), "margins": Vector4(width, width, width, width), "radius": 5}))
+		var bar_name := StringName("UnitNameBar" + role)
+		_variation(t, bar_name, &"PanelContainer")
+		t.set_stylebox("panel", bar_name, _box(color.darkened(0.65), Color(0, 0, 0, 0), frame,
+			{"sides": Vector4i(0, 0, 0, 0), "margins": Vector4(8, 5, 8, 5), "radius": 2}))
 
 	# Panel na tle sceny (walka, kuźnia): półprzezroczysty, żeby tło prześwitywało.
 	_variation(t, &"TranslucentPanel", &"PanelContainer")
@@ -181,6 +217,28 @@ static func _buttons(t: Theme, p: UiPalette, frame: int, accent: Color) -> void:
 	t.set_constant("h_separation", "TabButton", 10)
 	t.set_constant("icon_max_width", "TabButton", 32)
 
+	# Segment (wybór jednej opcji z kilku): wybrany ma ciemne wypełnienie w barwie akcentu i obrys.
+	_variation(t, &"SegmentButton", &"Button")
+	var seg_m := Vector4(14, 8, 14, 8)
+	_button_styles(t, "SegmentButton",
+		_box(p.panel_inset, edge, frame, {"margins": seg_m}),
+		_box(p.panel_raised, edge, frame, {"margins": seg_m}),
+		_box(Color(accent, 0.22), accent, frame, {"margins": seg_m}),
+		_box(p.panel, edge, frame, {"margins": seg_m}))
+	t.set_stylebox("hover_pressed", "SegmentButton", _box(Color(accent, 0.3), accent, frame, {"margins": seg_m}))
+	_button_colors(t, "SegmentButton", p.text_dim, p.text, p.text, Color(p.text_dim, 0.5))
+
+	# Przełącznik (włącz/wyłącz): włączony świeci pełnym akcentem.
+	_variation(t, &"ToggleButton", &"Button")
+	_button_styles(t, "ToggleButton",
+		_box(p.panel_inset, edge, frame, {"margins": seg_m}),
+		_box(p.panel_raised, accent, frame, {"margins": seg_m}),
+		_box(accent, accent.lightened(0.25), frame, {"margins": seg_m}),
+		_box(p.panel, edge, frame, {"margins": seg_m}))
+	t.set_stylebox("hover_pressed", "ToggleButton", _box(accent.lightened(0.1), accent.lightened(0.25), frame, {"margins": seg_m}))
+	_button_colors(t, "ToggleButton", p.text_dim, p.text, p.text_on_accent, Color(p.text_dim, 0.5))
+	t.set_color("font_hover_pressed_color", "ToggleButton", p.text_on_accent)
+
 	# CheckButton: bez ramki przycisku (ikona przełącznika z domyślnego motywu).
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		t.set_stylebox(state, "CheckButton", StyleBoxEmpty.new())
@@ -228,11 +286,18 @@ static func _bar(t: Theme, type: StringName, p: UiPalette, edge: Color, frame: i
 
 static func _scroll_and_misc(t: Theme, p: UiPalette, frame: int, accent: Color) -> void:
 	var edge := _edge(p, frame)
+	# Pasek przewijania: 12 px, ciemna wklęsła ścieżka i zaokrąglony uchwyt w barwie akcentu.
+	# Szerokość wynika z marginesów styli (min. rozmiar), uchwyt jest węższy od ścieżki.
+	var track := _scroll_box(Color(p.panel_inset.darkened(0.25), 0.95), 0)
+	var grab_colors := {
+		"grabber": accent.darkened(0.35),
+		"grabber_highlight": accent,
+		"grabber_pressed": accent.lightened(0.2)}
 	for type in ["VScrollBar", "HScrollBar"]:
-		t.set_stylebox("scroll", type, _box(Color(p.panel_inset, 0.6), Color(0, 0, 0, 0), frame, {"sides": Vector4i(0, 0, 0, 0), "margins": Vector4(3, 3, 3, 3), "radius": 3}))
-		t.set_stylebox("grabber", type, _box(p.border.lightened(0.1), Color(0, 0, 0, 0), frame, {"sides": Vector4i(0, 0, 0, 0), "margins": Vector4(3, 3, 3, 3), "radius": 3}))
-		t.set_stylebox("grabber_highlight", type, _box(p.border.lightened(0.3), Color(0, 0, 0, 0), frame, {"sides": Vector4i(0, 0, 0, 0), "margins": Vector4(3, 3, 3, 3), "radius": 3}))
-		t.set_stylebox("grabber_pressed", type, _box(accent, Color(0, 0, 0, 0), frame, {"sides": Vector4i(0, 0, 0, 0), "margins": Vector4(3, 3, 3, 3), "radius": 3}))
+		t.set_stylebox("scroll", type, track)
+		t.set_stylebox("scroll_focus", type, track)
+		for key in grab_colors:
+			t.set_stylebox(key, type, _scroll_box(grab_colors[key], 2, 40.0))
 	for pair in [["HSeparator", false], ["VSeparator", true]]:
 		var line := StyleBoxLine.new()
 		line.color = edge

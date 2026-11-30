@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://yt0x01kcctba"]
 
 [ext_resource type="Script" uid="uid://cly0bdm55re36" path="res://scenes/tabs/combat/combat_tab.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/components/ground_shadow.gd" id="gs"]
 
 [node name="CombatTab" type="Control"]
 layout_mode = 3
@@ -81,9 +82,12 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Deaths in a row: 0/3"
 
-[node name="AutoCheck" type="CheckButton" parent="Margin/Layout/TopBarPanel/TopBar"]
+[node name="AutoCheck" type="Button" parent="Margin/Layout/TopBarPanel/TopBar"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
+theme_type_variation = &"ToggleButton"
+toggle_mode = true
 text = "Auto progress"
 
 [node name="ArenaPanel" type="PanelContainer" parent="Margin/Layout"]
@@ -100,52 +104,88 @@ alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="PlayerPanel" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup"]
-custom_minimum_size = Vector2(180, 0)
+[node name="PlayerPanel" type="PanelContainer" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 300)
 layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
+size_flags_vertical = 4
+theme_type_variation = &"UnitCardPlayer"
 
-[node name="PlayerNameLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel"]
+[node name="PlayerCardBox" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="PlayerNameBar" type="PanelContainer" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerCardBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UnitNameBarPlayer"
+
+[node name="PlayerNameLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerCardBox/PlayerNameBar"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Player"
 horizontal_alignment = 1
+clip_text = true
 
-[node name="PlayerPortrait" type="ColorRect" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel"]
+[node name="PlayerPortrait" type="ColorRect" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerCardBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 160)
+custom_minimum_size = Vector2(0, 170)
 layout_mode = 2
+size_flags_vertical = 3
 color = Color(0.3, 0.5, 0.85, 1)
 
-[node name="PlayerSprite" type="TextureRect" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerPortrait"]
-unique_name_in_owner = true
+[node name="PlayerShadow" type="Control" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerCardBox/PlayerPortrait"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("gs")
+
+[node name="PlayerSprite" type="TextureRect" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerCardBox/PlayerPortrait"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PlayerHpBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel"]
+[node name="PlayerHpBox" type="MarginContainer" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerCardBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="PlayerHpColumn" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerCardBox/PlayerHpBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PlayerHpBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerCardBox/PlayerHpBox/PlayerHpColumn"]
 theme_type_variation = &"HpBar"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 max_value = 1.0
 step = 0.001
 value = 1.0
 show_percentage = false
 
-[node name="PlayerHpLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel"]
+[node name="PlayerHpLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup/PlayerPanel/PlayerCardBox/PlayerHpBox/PlayerHpColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 clip_text = true
 text = "HP"
 horizontal_alignment = 1
-
 
 [node name="PlayerStatsLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/PlayerGroup"]
 unique_name_in_owner = true
@@ -209,49 +249,86 @@ text = "Damage 2"
 horizontal_alignment = 2
 clip_text = true
 
-[node name="MonsterPanel" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup"]
-custom_minimum_size = Vector2(180, 0)
+[node name="MonsterPanel" type="PanelContainer" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 300)
 layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
+size_flags_vertical = 4
+theme_type_variation = &"UnitCardEnemy"
 
-[node name="MonsterNameLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel"]
+[node name="MonsterCardBox" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="MonsterNameBar" type="PanelContainer" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterCardBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UnitNameBarEnemy"
+
+[node name="MonsterNameLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterCardBox/MonsterNameBar"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Monster"
 horizontal_alignment = 1
+clip_text = true
 
-[node name="MonsterPortrait" type="ColorRect" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel"]
+[node name="MonsterPortrait" type="ColorRect" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterCardBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 160)
+custom_minimum_size = Vector2(0, 170)
 layout_mode = 2
+size_flags_vertical = 3
 color = Color(0.45, 0.72, 0.3, 1)
 
-[node name="MonsterSprite" type="TextureRect" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterPortrait"]
-unique_name_in_owner = true
+[node name="MonsterShadow" type="Control" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterCardBox/MonsterPortrait"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("gs")
+
+[node name="MonsterSprite" type="TextureRect" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterCardBox/MonsterPortrait"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="MonsterHpBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel"]
+[node name="MonsterHpBox" type="MarginContainer" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterCardBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="MonsterHpColumn" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterCardBox/MonsterHpBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MonsterHpBar" type="ProgressBar" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterCardBox/MonsterHpBox/MonsterHpColumn"]
 theme_type_variation = &"EnemyBar"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 max_value = 1.0
 step = 0.001
 value = 1.0
 show_percentage = false
 
-[node name="MonsterHpLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel"]
+[node name="MonsterHpLabel" type="Label" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup/MonsterPanel/MonsterCardBox/MonsterHpBox/MonsterHpColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 clip_text = true
 text = "HP"
 horizontal_alignment = 1
+

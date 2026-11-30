@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/tabs/forge/forge_tab.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/padded_scroll.gd" id="2"]
 
 [node name="ForgeTab" type="Control"]
 layout_mode = 3
@@ -60,18 +61,19 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="SelectedRow" type="HBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_vertical = 3
+theme_override_constants/separation = 14
 
 [node name="PictureFrame" type="PanelContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
 theme_type_variation = &"ItemSlotPanel"
 
 [node name="PictureSwatch" type="ColorRect" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow/PictureFrame"]
@@ -94,78 +96,67 @@ size_flags_vertical = 8
 mouse_filter = 2
 theme_override_font_sizes/font_size = 14
 
-[node name="SelectedLabel" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow"]
-unique_name_in_owner = true
+[node name="InfoColumn" type="VBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="SelectedLabel" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow/InfoColumn"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="Details" type="VBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody"]
+[node name="DetailsScroll" type="ScrollContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow/InfoColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2")
+horizontal_scroll_mode = 0
+
+[node name="Pad" type="MarginContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow/InfoColumn/DetailsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 16
+
+[node name="StatsGrid" type="GridContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow/InfoColumn/DetailsScroll/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Details" type="HBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="StatsRow" type="HBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="NowBox" type="VBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details/StatsRow"]
-layout_mode = 2
-
-[node name="NowHeader" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details/StatsRow/NowBox"]
-layout_mode = 2
-modulate = Color(1, 1, 1, 0.6)
-text = "Current"
-
-[node name="NowLabel" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details/StatsRow/NowBox"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Arrow" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details/StatsRow"]
-layout_mode = 2
-size_flags_vertical = 4
-text = "→"
-
-[node name="NextBox" type="VBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details/StatsRow"]
-layout_mode = 2
-
-[node name="NextHeader" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details/StatsRow/NextBox"]
-layout_mode = 2
-modulate = Color(1, 1, 1, 0.6)
-text = "After upgrade"
-
-[node name="NextLabel" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details/StatsRow/NextBox"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="CostRow" type="HBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="CostTitle" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details/CostRow"]
+[node name="CostTitle" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details"]
 layout_mode = 2
 text = "Cost:"
 
-[node name="CostChips" type="HBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details/CostRow"]
+[node name="CostChips" type="HBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
+[node name="CostSpacer" type="Control" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details"]
+layout_mode = 2
+size_flags_horizontal = 3
+
 [node name="ChanceLabel" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/Details"]
 unique_name_in_owner = true
 layout_mode = 2
-autowrap_mode = 3
+horizontal_alignment = 2
 
 [node name="UpgradeFooter" type="VBoxContainer" parent="Margin/Backing/Layout/Upgrade"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="ResultLabel" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeFooter"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
@@ -173,7 +164,6 @@ vertical_alignment = 2
 
 [node name="HintLabel" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeFooter"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 modulate = Color(1, 1, 1, 0.7)
 autowrap_mode = 3

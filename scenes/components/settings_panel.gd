@@ -2,9 +2,9 @@ extends Control
 ## Okno ustawień wyglądu: skórka (paleta), styl ramek i kolor akcentu per zakładka.
 ## Budowane w kodzie, zmiany stosuje od razu przez UiTheme (autoload).
 
-var _palette_option: OptionButton
-var _frame_option: OptionButton
-var _accent_check: CheckButton
+var _palette_seg: SegmentedControl
+var _frame_seg: SegmentedControl
+var _accent_seg: SegmentedControl
 
 
 func _ready() -> void:
@@ -24,7 +24,7 @@ func _ready() -> void:
 
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"CardPanel"
-	panel.custom_minimum_size = Vector2(440, 0)
+	panel.custom_minimum_size = Vector2(560, 0)
 	center.add_child(panel)
 
 	var box := VBoxContainer.new()
@@ -37,23 +37,26 @@ func _ready() -> void:
 	box.add_child(title)
 	box.add_child(HSeparator.new())
 
-	_palette_option = OptionButton.new()
+	var swatches: Array = []
+	var names: Array = []
 	for palette in UiTheme.config.palettes:
-		_palette_option.add_item(tr(palette.display_name))
-	_palette_option.item_selected.connect(func(index: int) -> void:
+		names.append(tr(palette.display_name))
+		swatches.append([palette.panel_raised, palette.accent, palette.magic])
+	_palette_seg = SegmentedControl.new().setup(names, swatches)
+	_palette_seg.selected.connect(func(index: int) -> void:
 		UiTheme.set_palette(UiTheme.config.palettes[index].id))
-	box.add_child(_row(tr("Color theme"), _palette_option))
+	box.add_child(_section(tr("Color theme"), _palette_seg))
 
-	_frame_option = OptionButton.new()
+	var frame_names: Array = []
 	for frame_name in UiThemeBuilder.FRAME_NAMES:
-		_frame_option.add_item(tr(frame_name))
-	_frame_option.item_selected.connect(UiTheme.set_frame_style)
-	box.add_child(_row(tr("Frame style"), _frame_option))
+		frame_names.append(tr(frame_name))
+	_frame_seg = SegmentedControl.new().setup(frame_names)
+	_frame_seg.selected.connect(UiTheme.set_frame_style)
+	box.add_child(_section(tr("Frame style"), _frame_seg))
 
-	_accent_check = CheckButton.new()
-	_accent_check.text = tr("Accent color per tab")
-	_accent_check.toggled.connect(UiTheme.set_per_tab_accent)
-	box.add_child(_accent_check)
+	_accent_seg = SegmentedControl.new().setup([tr("Per tab"), tr("One color")])
+	_accent_seg.selected.connect(func(index: int) -> void: UiTheme.set_per_tab_accent(index == 0))
+	box.add_child(_section(tr("Accent color"), _accent_seg))
 
 	box.add_child(HSeparator.new())
 	var close := Button.new()
@@ -68,26 +71,27 @@ func _ready() -> void:
 	_sync()
 
 
-func _row(label_text: String, control: Control) -> Control:
-	var row := HBoxContainer.new()
+## Podpis nad kontrolką.
+func _section(label_text: String, control: Control) -> Control:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
 	var label := Label.new()
 	label.text = label_text
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	control.custom_minimum_size = Vector2(180, 0)
-	row.add_child(control)
-	return row
+	label.theme_type_variation = &"DimLabel"
+	column.add_child(label)
+	column.add_child(control)
+	return column
 
 
 ## Ustawia kontrolki według aktualnego stanu UiTheme (np. po zmianie z zewnątrz).
 func _sync() -> void:
-	if _palette_option == null:
+	if _palette_seg == null:
 		return
 	for i in UiTheme.config.palettes.size():
 		if UiTheme.config.palettes[i] == UiTheme.palette:
-			_palette_option.select(i)
-	_frame_option.select(UiTheme.frame_style)
-	_accent_check.set_pressed_no_signal(UiTheme.per_tab_accent)
+			_palette_seg.select(i)
+	_frame_seg.select(UiTheme.frame_style)
+	_accent_seg.select(0 if UiTheme.per_tab_accent else 1)
 
 
 func _on_dim_input(event: InputEvent) -> void:

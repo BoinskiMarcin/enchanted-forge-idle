@@ -19,8 +19,8 @@ const CHIP_SCENE: PackedScene = preload("res://scenes/components/resource_chip.t
 @onready var _picture_swatch: ColorRect = %PictureSwatch
 @onready var _picture_level: Label = %PictureLevel
 @onready var _details: Control = %Details
-@onready var _now_label: Label = %NowLabel
-@onready var _next_label: Label = %NextLabel
+@onready var _details_scroll: Control = %DetailsScroll
+@onready var _stats_grid: GridContainer = %StatsGrid
 @onready var _cost_chips: HBoxContainer = %CostChips
 @onready var _chance_label: Label = %ChanceLabel
 @onready var _upgrade_button: Button = %UpgradeButton
@@ -106,16 +106,13 @@ func _rebuild_craft_list(craftable: Array[ItemDefinition]) -> void:
 		var material := entry as MaterialDefinition
 		if material == null or not by_material.has(material.id):
 			continue
-		var scroll := ScrollContainer.new()
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		var list := VBoxContainer.new()
+		list.add_theme_constant_override("separation", 6)
+		var scroll := PaddedScroll.wrap(list)
 		scroll.name = material.id
 		_material_tabs.add_child(scroll)
 		_material_tabs.set_tab_title(_material_tabs.get_tab_count() - 1, tr(material.display_name))
 		_material_ids.append(material.id)
-		var list := VBoxContainer.new()
-		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_theme_constant_override("separation", 6)
-		scroll.add_child(list)
 		for def in by_material[material.id]:
 			_add_craft_row(list, def)
 
@@ -221,6 +218,7 @@ func _refresh_upgrade() -> void:
 		_details.visible = false
 		_upgrade_button.disabled = true
 		_hint_label.text = ""
+		_hint_label.visible = false
 		return
 
 	_selected_label.text = ItemStats.display_name(inst)
@@ -228,9 +226,10 @@ func _refresh_upgrade() -> void:
 	_details.visible = true
 	var level := inst.upgrade_level
 	var at_max := level >= UpgradeSystem.max_level()
-	_now_label.text = "\n".join(ItemStats.format_lines(ItemStats.stats_of(inst)))
-	_next_label.text = tr("Maximum level") if at_max \
-		else "\n".join(ItemStats.format_lines(ItemStats.stats_for(inst.get_definition(), level + 1, inst.affixes)))
+	var now_lines := ItemStats.format_lines(ItemStats.stats_of(inst))
+	var next_lines := PackedStringArray() if at_max \
+		else ItemStats.format_lines(ItemStats.stats_for(inst.get_definition(), level + 1, inst.affixes))
+	_fill_stats_grid(now_lines, next_lines)
 
 	for child in _cost_chips.get_children():
 		child.queue_free()
@@ -246,12 +245,40 @@ func _refresh_upgrade() -> void:
 		var text := tr("Success chance: %d%%") % roundi(UpgradeSystem.success_chance(level) * 100.0)
 		var downgrade := UpgradeSystem.downgrade_chance(level)
 		if downgrade > 0.0:
-			text += "\n" + tr("If it fails: %d%% chance to drop one level.") % roundi(downgrade * 100.0)
+			text += " · " + tr("If it fails: %d%% chance to drop one level.") % roundi(downgrade * 100.0)
 		_chance_label.text = text
 
 	var status := UpgradeSystem.check(_selected_uid)
 	_upgrade_button.disabled = status != &"ok"
 	_hint_label.text = _reason_text(status)
+	_hint_label.visible = _hint_label.text != ""
+
+
+## Tabela Stat | Teraz | Po ulepszeniu. Linie "Nazwa: wartość" z obu list leżą w tej samej kolejności.
+func _fill_stats_grid(now_lines: PackedStringArray, next_lines: PackedStringArray) -> void:
+	for child in _stats_grid.get_children():
+		_stats_grid.remove_child(child)
+		child.queue_free()
+	_grid_cell(tr("Stat"), true)
+	_grid_cell(tr("Current"), true)
+	_grid_cell(tr("After upgrade"), true)
+	for i in now_lines.size():
+		var now_parts := now_lines[i].split(": ", true, 1)
+		_grid_cell(now_parts[0], false)
+		_grid_cell(now_parts[1] if now_parts.size() > 1 else "", false)
+		if next_lines.is_empty():
+			_grid_cell(tr("Maximum level") if i == 0 else "", false)
+		else:
+			var next_parts := next_lines[i].split(": ", true, 1) if i < next_lines.size() else PackedStringArray()
+			_grid_cell(next_parts[1] if next_parts.size() > 1 else "", false)
+
+
+func _grid_cell(text: String, header: bool) -> void:
+	var label := Label.new()
+	label.text = text
+	if header:
+		label.theme_type_variation = &"DimLabel"
+	_stats_grid.add_child(label)
 
 
 ## Grafika wybranego przedmiotu z małym +# w rogu.

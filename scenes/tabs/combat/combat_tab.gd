@@ -8,7 +8,7 @@ extends Control
 @onready var _boss_button: Button = %BossButton
 @onready var _level_label: Label = %LevelLabel
 @onready var _deaths_label: Label = %DeathsLabel
-@onready var _auto_check: CheckButton = %AutoCheck
+@onready var _auto_check: Button = %AutoCheck
 
 @onready var _background: TextureRect = %Background
 @onready var _player_portrait: ColorRect = %PlayerPortrait
@@ -17,6 +17,8 @@ extends Control
 @onready var _player_hp_label: Label = %PlayerHpLabel
 @onready var _player_stats_label: Label = %PlayerStatsLabel
 
+@onready var _monster_card: Control = %MonsterPanel
+@onready var _monster_name_bar: Control = %MonsterNameBar
 @onready var _monster_name_label: Label = %MonsterNameLabel
 @onready var _monster_portrait: ColorRect = %MonsterPortrait
 @onready var _monster_sprite: TextureRect = %MonsterSprite
@@ -38,8 +40,14 @@ func _ready() -> void:
 	_next_button.pressed.connect(func() -> void: GameState.set_level(GameState.current_level + 1))
 	_boss_button.pressed.connect(_on_boss_pressed)
 	_auto_check.set_pressed_no_signal(GameState.auto_progress)
-	_auto_check.toggled.connect(GameState.set_auto_progress)
+	_update_auto_text()
+	_auto_check.toggled.connect(func(on: bool) -> void:
+		GameState.set_auto_progress(on)
+		_update_auto_text())
 
+	EventBus.auto_progress_changed.connect(func(on: bool) -> void:
+		_auto_check.set_pressed_no_signal(on)
+		_update_auto_text())
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.highest_level_unlocked.connect(_on_level_changed)
 	EventBus.level_demoted.connect(_on_level_demoted)
@@ -81,6 +89,10 @@ func _refresh_level() -> void:
 	_boss_button.disabled = GameState.highest_unlocked_level < boss_level
 
 
+func _update_auto_text() -> void:
+	_auto_check.text = "%s: %s" % [tr("Auto progress"), tr("ON") if _auto_check.button_pressed else tr("OFF")]
+
+
 func _on_boss_pressed() -> void:
 	var cfg := GameConfig.combat
 	GameState.set_level(LevelScaling.next_boss_level(GameState.current_level, cfg))
@@ -105,6 +117,9 @@ func _on_fight_started(info: Dictionary) -> void:
 	_demotion_note = ""
 	var monster_name := tr(info["monster_name"])
 	_monster_name_label.text = tr("%s (BOSS)") % monster_name if info["is_boss"] else monster_name
+	# Obwódka karty informuje o roli: wróg czerwona, boss złota.
+	_monster_card.theme_type_variation = &"UnitCardBoss" if info["is_boss"] else &"UnitCardEnemy"
+	_monster_name_bar.theme_type_variation = &"UnitNameBarBoss" if info["is_boss"] else &"UnitNameBarEnemy"
 	_set_monster_visual(info["monster_texture"], info["monster_tint"])
 	_set_player_visual(info["player_texture"], info["player_tint"])
 	_background.texture = info["zone_background"]
