@@ -14,6 +14,10 @@ signal saved
 var mode: int = Mode.NEW
 var target_slot: int = 0
 var _name_edit: LineEdit
+var _primary: Button
+var _default_name: String = ""
+var _selected_path: String = ""
+var _row_buttons: Dictionary = {}
 var _body: VBoxContainer
 var _status: Label
 var _file_dialog: FileDialog
@@ -316,30 +320,36 @@ func _manual_saves() -> Array[Dictionary]:
 
 func _show_save_dialog() -> void:
 	_clear()
+	_selected_path = ""
+	_row_buttons.clear()
 	_title(tr("Save game: slot %d") % target_slot)
 	var manual := _manual_saves()
+	_default_name = tr("Save %d") % (manual.size() + 1)
 
-	var new_label := Label.new()
-	new_label.text = tr("New save")
-	new_label.theme_type_variation = &"DimLabel"
-	_body.add_child(new_label)
-	var new_row := HBoxContainer.new()
-	new_row.add_theme_constant_override("separation", 8)
-	_body.add_child(new_row)
+	var name_label := Label.new()
+	name_label.text = tr("Save name")
+	name_label.theme_type_variation = &"DimLabel"
+	_body.add_child(name_label)
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 8)
+	_body.add_child(name_row)
 	_name_edit = LineEdit.new()
 	_name_edit.max_length = 40
 	_name_edit.placeholder_text = tr("Save name")
-	_name_edit.text = tr("Save %d") % (manual.size() + 1)
+	_name_edit.text = _default_name
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.custom_minimum_size = Vector2(0, 44)
-	_name_edit.text_submitted.connect(func(_text: String) -> void: _create_save())
-	new_row.add_child(_name_edit)
-	new_row.add_child(_button(tr("Create new save"), &"ActionButton", _create_save))
+	_name_edit.text_submitted.connect(func(_text: String) -> void: _on_primary())
+	name_row.add_child(_name_edit)
+	# Jeden przycisk: "Save" (nowy zapis) albo "Overwrite" (wybrany zapis); stała szerokość.
+	_primary = _button(tr("Save"), &"ActionButton", _on_primary)
+	_primary.custom_minimum_size = Vector2(150, 44)
+	name_row.add_child(_primary)
 	_name_edit.select_all.call_deferred()
 	_name_edit.grab_focus.call_deferred()
 
 	var over_label := Label.new()
-	over_label.text = tr("Or overwrite an existing save")
+	over_label.text = tr("Select an existing save to overwrite it")
 	over_label.theme_type_variation = &"DimLabel"
 	_body.add_child(over_label)
 	if manual.is_empty():
@@ -354,45 +364,67 @@ func _show_save_dialog() -> void:
 		scroll.custom_minimum_size = Vector2(0, 220)
 		_body.add_child(scroll)
 		for entry in manual:
-			list.add_child(_overwrite_row(entry))
+			list.add_child(_selectable_row(entry))
 	_footer(tr("Cancel"), queue_free)
 
 
-func _overwrite_row(entry: Dictionary) -> Control:
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"InsetPanel"
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	panel.add_child(row)
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(info)
+## Wiersz zapisu do wybrania kliknięciem (przełącznik); wybrany jest podświetlony.
+func _selectable_row(entry: Dictionary) -> Control:
+	var button := Button.new()
+	button.theme_type_variation = &"SegmentButton"
+	button.toggle_mode = true
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(0, 62)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(box)
 	var title := Label.new()
 	title.theme_type_variation = &"HeaderLabel"
 	title.text = _save_title(entry)
-	info.add_child(title)
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(title)
 	var detail := Label.new()
 	detail.theme_type_variation = &"DimLabel"
 	detail.text = _summary_text(entry)
-	info.add_child(detail)
+	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(detail)
 	var path: String = entry["path"]
 	var save_name := str(entry["name"])
-	var button := _button(tr("Overwrite"), &"SecondaryButton", func() -> void: _confirm_overwrite(path, save_name))
-	button.custom_minimum_size = Vector2(120, 40)
-	row.add_child(button)
-	return panel
+	_row_buttons[path] = button
+	# Klik w niewybrany zapis wybiera go, klik w wybrany odznacza (stan trzymamy sami).
+	button.pressed.connect(func() -> void:
+		_select_save(path, save_name, _selected_path != path))
+	return button
 
 
-func _create_save() -> void:
+## Wybór zapisu do nadpisania (on) albo powrót do nowego zapisu (kliknięcie wybranego ponownie).
+func _select_save(path: String, save_name: String, on: bool) -> void:
+	for other in _row_buttons:
+		(_row_buttons[other] as Button).set_pressed_no_signal(on and other == path)
+	_selected_path = path if on else ""
+	_primary.text = tr("Overwrite") if on else tr("Save")
+	if on:
+		_name_edit.text = save_name if save_name != "" else tr("Manual save")
+	else:
+		_name_edit.text = _default_name
+	_name_edit.select_all()
+
+
+func _on_primary() -> void:
 	var save_name := _name_edit.text.strip_edges()
 	if save_name == "":
-		save_name = tr("Save %d") % (_manual_saves().size() + 1)
-	_finish_save(save_name, "")
+		save_name = _default_name
+	if _selected_path == "":
+		_finish_save(save_name, "")
+	else:
+		_confirm_overwrite(_selected_path, save_name)
 
 
 func _confirm_overwrite(path: String, save_name: String) -> void:
 	ConfirmDialog.ask(self, tr("Overwrite this save?"),
-		tr("The save \"%s\" will be replaced with your current progress.") % (save_name if save_name != "" else tr("Manual save")), [
+		tr("The selected save will be replaced with your current progress and saved as \"%s\".") % save_name, [
 		{"text": tr("Overwrite"), "style": &"ActionButton", "action": func() -> void: _finish_save(save_name, path)},
 		{"text": tr("Cancel"), "cancel": true},
 	])
@@ -404,3 +436,22 @@ func _finish_save(save_name: String, overwrite_path: String) -> void:
 		queue_free()
 	else:
 		_say(tr("Saving failed."))
+
+
+## Klik gdziekolwiek poza zapisami, polem nazwy i przyciskami odznacza wybrany zapis.
+func _input(event: InputEvent) -> void:
+	if mode != Mode.SAVE or _selected_path == "" or _primary == null:
+		return
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	for child in get_children():
+		if child is ConfirmDialog:
+			return
+	var point := click.position
+	if _name_edit.get_global_rect().has_point(point):
+		return
+	for button in find_children("*", "Button", true, false):
+		if (button as Button).is_visible_in_tree() and (button as Button).get_global_rect().has_point(point):
+			return
+	_select_save(_selected_path, "", false)

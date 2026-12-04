@@ -52,6 +52,23 @@ static func roll_affixes(def: ItemDefinition) -> Array[Dictionary]:
 	return result
 
 
+## Rodzaj affixu z wpisu {"id", ...}; nieznany id liczy się jak suffix.
+static func kind_of(data: Dictionary) -> int:
+	var affix := GameConfig.items.get_affix(str(data["id"]))
+	return affix.kind if affix != null else AffixDefinition.Kind.SUFFIX
+
+
+## Kolejność affixów jak po losowaniu: najpierw prefixy, potem suffixy. Stabilne – w obrębie
+## rodzaju zostaje kolejność dodawania.
+static func sort_affixes(affixes: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for kind in [AffixDefinition.Kind.PREFIX, AffixDefinition.Kind.SUFFIX]:
+		for data in affixes:
+			if kind_of(data) == kind:
+				result.append(data)
+	return result
+
+
 ## Liczba affixów danego rodzaju na przedmiocie.
 static func count_of(inst: ItemInstance, kind: int) -> int:
 	var count := 0
@@ -88,6 +105,7 @@ static func add_one(uid: int) -> Dictionary:
 	var tier := rng.randi_range(affix.start_tier, int(limits(inst.get_definition())["max_tier"]))
 	var entry := {"id": affix.id, "tier": tier, "value": roll_value(affix, tier)}
 	inst.affixes.append(entry)
+	inst.affixes = sort_affixes(inst.affixes)
 	EventBus.item_changed.emit(uid)
 	return entry
 

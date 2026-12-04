@@ -71,6 +71,16 @@ func set_active_tab(id: StringName) -> void:
 	_rebuild_tab_theme()
 
 
+## Motyw dla przycisku zakładki w pasku bocznym (jej kolor w trybie "per tab") albo null.
+func tab_button_theme(id: StringName) -> Theme:
+	if not per_tab_accent:
+		return null
+	var tab_accent := palette.accent_for(id)
+	if tab_accent == palette.accent:
+		return null
+	return UiThemeBuilder.build_tab_button_theme(palette, frame_style, tab_accent)
+
+
 func _tab_accent() -> Color:
 	return palette.accent_for(_active_tab) if per_tab_accent else palette.accent
 

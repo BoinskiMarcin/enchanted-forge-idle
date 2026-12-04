@@ -7,6 +7,9 @@ const CHIP_SCENE: PackedScene = preload("res://scenes/components/resource_chip.t
 
 @onready var _selected_label: Label = %SelectedLabel
 @onready var _slots_label: Label = %SlotsLabel
+@onready var _current_separator: Control = %CurrentSeparator
+@onready var _current_suffix_label: Label = %CurrentSuffixLabel
+var _ids_before: Array[String] = []
 @onready var _current_label: Label = %CurrentLabel
 @onready var _possible_title: Label = %PossibleTitle
 @onready var _possible_list: VBoxContainer = %PossibleList
@@ -65,7 +68,7 @@ func _refresh() -> void:
 	_slots_label.text = tr("Prefixes: %d/%d · Suffixes: %d/%d · Max tier: %d") % [
 		AffixSystem.count_of(inst, AffixDefinition.Kind.PREFIX), limit["prefixes"],
 		AffixSystem.count_of(inst, AffixDefinition.Kind.SUFFIX), limit["suffixes"], limit["max_tier"]]
-	_current_label.text = "\n".join(_affix_lines(inst.affixes)) if not inst.affixes.is_empty() else tr("No affixes yet.")
+	_show_current_affixes(inst)
 	_possible_title.visible = true
 	_build_possible(def, limit)
 
@@ -80,7 +83,28 @@ func _refresh() -> void:
 	_hint_label.text = _reason_text(status)
 
 
+## Aktualne affixy: prefixy, kreska i suffixy (kreska tylko gdy są oba rodzaje).
+func _show_current_affixes(inst: ItemInstance) -> void:
+	var groups := ItemStats.affix_groups(inst.affixes)
+	var prefixes: PackedStringArray = groups["prefix"]
+	var suffixes: PackedStringArray = groups["suffix"]
+	if prefixes.is_empty() and suffixes.is_empty():
+		_current_label.text = tr("No affixes yet.")
+		_current_separator.visible = false
+		_current_suffix_label.visible = false
+		return
+	# Gdy są tylko suffixy, pierwszy label pokazuje je (bez pustego miejsca u góry).
+	_current_label.visible = true
+	_current_label.text = "\n".join(prefixes if not prefixes.is_empty() else suffixes)
+	var both := not prefixes.is_empty() and not suffixes.is_empty()
+	_current_separator.visible = both
+	_current_suffix_label.visible = both
+	_current_suffix_label.text = "\n".join(suffixes) if both else ""
+
+
 func _show_no_item(message: String) -> void:
+	_current_separator.visible = false
+	_current_suffix_label.visible = false
 	_selected_label.text = message
 	_slots_label.text = ""
 	_current_label.text = ""
@@ -105,6 +129,11 @@ func _rebuild_cost(inst: ItemInstance) -> void:
 
 
 func _on_button_pressed() -> void:
+	_ids_before.clear()
+	var inst := GameState.get_item(_selected_uid)
+	if inst != null:
+		for data in inst.affixes:
+			_ids_before.append(str(data["id"]))
 	EnchantingSystem.enchant(_selected_uid)
 
 
@@ -114,9 +143,20 @@ func _on_item_enchanted(uid: int, rerolled: bool) -> void:
 	if inst == null or uid != _selected_uid:
 		return
 	if rerolled:
-		_result_label.text = tr("Rerolled:") + "\n" + "\n".join(_affix_lines(inst.affixes))
+		var groups := ItemStats.affix_groups(inst.affixes)
+		var parts := PackedStringArray()
+		parts.append_array(groups["prefix"])
+		if not (groups["prefix"] as PackedStringArray).is_empty() and not (groups["suffix"] as PackedStringArray).is_empty():
+			parts.append("────────")
+		parts.append_array(groups["suffix"])
+		_result_label.text = tr("Rerolled:") + "\n" + "\n".join(parts)
 	else:
-		_result_label.text = tr("Added:") + "\n" + "\n".join(_affix_lines([inst.affixes.back()]))
+		# Nowy affix to ten, którego id nie było przed dodaniem (po sortowaniu nie musi być ostatni).
+		var added: Array = []
+		for data in inst.affixes:
+			if not _ids_before.has(str(data["id"])):
+				added.append(data)
+		_result_label.text = tr("Added:") + "\n" + "\n".join(_affix_lines(added))
 
 
 # ---------- Pomocnicze ----------

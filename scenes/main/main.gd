@@ -31,6 +31,7 @@ func _ready() -> void:
 	_build_buttons()
 	_build_settings()
 	UiTheme.tab_theme_changed.connect(_apply_tab_theme)
+	UiTheme.changed.connect(_apply_button_themes)
 	_apply_tab_theme()
 	var first := _first_tab_id()
 	if first != &"":
@@ -73,6 +74,7 @@ func _build_buttons() -> void:
 		var target := _bottom_buttons if tab.at_bottom else _top_buttons
 		target.add_child(button)
 		button.set_meta("tab_id", tab.id)
+	_apply_button_themes()
 
 
 ## Przycisk ustawień na dole paska i okno ustawień (nakładka na całą grę).
@@ -104,6 +106,15 @@ func _find_definition(id: StringName) -> TabDefinition:
 		if tab != null and tab.id == id:
 			return tab
 	return null
+
+
+## W trybie "per tab" przycisk zakładki ma kolor tej zakładki (reszta paska – kolor motywu).
+func _apply_button_themes() -> void:
+	for container in [_top_buttons, _bottom_buttons]:
+		for child in container.get_children():
+			var button := child as Button
+			if button != null and button.has_meta("tab_id") and button.theme_type_variation == &"TabButton":
+				button.theme = UiTheme.tab_button_theme(button.get_meta("tab_id"))
 
 
 ## Akcent zakładki obejmuje tylko jej zawartość (reszta gry ma kolor motywu).

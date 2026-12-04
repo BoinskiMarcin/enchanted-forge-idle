@@ -272,4 +272,4 @@ func _sanitize_affixes(inst: ItemInstance, warnings: PackedStringArray) -> void:
 		var range_ := definition.tier_range(tier)
 		cleaned.append({"id": affix["id"], "tier": tier,
 			"value": clampf(float(affix["value"]), range_.x, range_.y)})
-	inst.affixes = cleaned
+	inst.affixes = AffixSystem.sort_affixes(cleaned)

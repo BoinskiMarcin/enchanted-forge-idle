@@ -42,10 +42,16 @@ func _build(inst: ItemInstance) -> void:
 	text.text = "\n".join(_lines(stats, compare_stats, compare != null))
 	box.add_child(text)
 
-	var affix_lines := ItemStats.affix_lines(inst)
-	if not affix_lines.is_empty():
+	# Prefixy i suffixy, między nimi kreska (gdy są oba rodzaje).
+	var groups := ItemStats.affix_groups(inst.affixes)
+	for key in ["prefix", "suffix"]:
+		var lines: PackedStringArray = groups[key]
+		if lines.is_empty():
+			continue
+		if key == "suffix" and not (groups["prefix"] as PackedStringArray).is_empty():
+			box.add_child(HSeparator.new())
 		var affixes := Label.new()
-		affixes.text = "\n".join(affix_lines)
+		affixes.text = "\n".join(lines)
 		affixes.modulate = UiTheme.palette.magic.lightened(0.35)
 		box.add_child(affixes)
 

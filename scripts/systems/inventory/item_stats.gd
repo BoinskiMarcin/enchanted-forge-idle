@@ -35,13 +35,32 @@ static func stats_of(inst: ItemInstance) -> Dictionary:
 	return stats_for(def, inst.upgrade_level, inst.affixes)
 
 
-## Linie tekstowe affixów przedmiotu (do tooltipa).
+## Jedna linia affixu: "(T3) +12% damage".
+static func affix_line(data: Dictionary) -> String:
+	var affix := GameConfig.items.get_affix(str(data["id"]))
+	if affix == null:
+		return ""
+	return "(T%d) %s" % [int(data["tier"]), affix.text(float(data["value"]))]
+
+
+## Linie affixów podzielone na prefixy i suffixy: {"prefix": PackedStringArray, "suffix": PackedStringArray}.
+static func affix_groups(affixes: Array) -> Dictionary:
+	var groups := {"prefix": PackedStringArray(), "suffix": PackedStringArray()}
+	for data in affixes:
+		var line := affix_line(data)
+		if line == "":
+			continue
+		var key := "prefix" if AffixSystem.kind_of(data) == AffixDefinition.Kind.PREFIX else "suffix"
+		groups[key].append(line)
+	return groups
+
+
+## Linie tekstowe affixów przedmiotu (prefixy, potem suffixy).
 static func affix_lines(inst: ItemInstance) -> PackedStringArray:
+	var groups := affix_groups(inst.affixes)
 	var lines := PackedStringArray()
-	for data in inst.affixes:
-		var affix := GameConfig.items.get_affix(str(data["id"]))
-		if affix != null:
-			lines.append("(T%d) %s" % [int(data["tier"]), affix.text(float(data["value"]))])
+	lines.append_array(groups["prefix"])
+	lines.append_array(groups["suffix"])
 	return lines
 
 
