@@ -49,6 +49,20 @@ func _process(delta: float) -> void:
 			_process_fight(minf(delta, GameConfig.combat.max_frame_step))
 
 
+## Wywoływane po wczytaniu zapisu lub nowej grze: stan walki nie jest zapisywany, więc
+## zaczynamy od zera (pełne HP, zero śmierci z rzędu).
+func restart_session() -> void:
+	player = null
+	consecutive_deaths = 0
+	set_process(true)
+	_begin_fight()
+
+
+## W menu głównym walka stoi.
+func set_active(active: bool) -> void:
+	set_process(active)
+
+
 ## UI wywołuje to po załadowaniu, żeby dostać aktualny stan walki.
 func request_snapshot() -> void:
 	if player == null or monster == null:

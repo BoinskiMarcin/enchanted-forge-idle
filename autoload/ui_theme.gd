@@ -2,7 +2,7 @@ extends Node
 ## Wygląd interfejsu: aktualna paleta, styl ramek i akcent. Buduje Theme z palety
 ## (UiThemeBuilder) i ustawia go na oknie głównym, więc zmiana ustawień od razu zmienia
 ## całą grę. Kolory w kodzie pobieramy stąd (np. UiTheme.palette.negative), nigdy Color(...).
-## Ustawienia nie są jeszcze zapisywane między uruchomieniami (brak systemu zapisu).
+## Ustawienia są częścią pliku zapisu (personalizacja gracza): to_save_data / apply_save_data.
 
 signal changed
 
@@ -41,6 +41,20 @@ func set_frame_style(style: int) -> void:
 
 func set_per_tab_accent(enabled: bool) -> void:
 	per_tab_accent = enabled
+	_apply()
+
+
+func to_save_data() -> Dictionary:
+	return {"palette": str(palette.id), "frame_style": frame_style, "per_tab_accent": per_tab_accent}
+
+
+## Brakujące lub nieznane wartości zostają bez zmian.
+func apply_save_data(data: Dictionary) -> void:
+	for p in config.palettes:
+		if str(p.id) == str(data.get("palette", "")):
+			palette = p
+	frame_style = clampi(int(data.get("frame_style", frame_style)), 0, UiThemeBuilder.FRAME_NAMES.size() - 1)
+	per_tab_accent = bool(data.get("per_tab_accent", per_tab_accent))
 	_apply()
 
 

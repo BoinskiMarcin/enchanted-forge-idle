@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SaveConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/save_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+save_root = "user://saves"
+slot_count = 3
+autosave_interval_sec = 60.0
+autosave_keep = 5
+manual_keep = 0

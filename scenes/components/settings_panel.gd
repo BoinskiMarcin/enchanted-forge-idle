@@ -5,6 +5,9 @@ extends Control
 var _palette_seg: SegmentedControl
 var _frame_seg: SegmentedControl
 var _accent_seg: SegmentedControl
+var _game_box: Control
+var _save_info: Label
+var _timer: Timer
 
 
 func _ready() -> void:
@@ -58,6 +61,35 @@ func _ready() -> void:
 	_accent_seg.selected.connect(func(index: int) -> void: UiTheme.set_per_tab_accent(index == 0))
 	box.add_child(_section(tr("Accent color"), _accent_seg))
 
+	_game_box = VBoxContainer.new()
+	_game_box.add_theme_constant_override("separation", 8)
+	box.add_child(_game_box)
+	_game_box.add_child(HSeparator.new())
+	_save_info = Label.new()
+	_save_info.theme_type_variation = &"DimLabel"
+	_game_box.add_child(_save_info)
+	var game_row := HBoxContainer.new()
+	game_row.add_theme_constant_override("separation", 8)
+	_game_box.add_child(game_row)
+	var save_button := Button.new()
+	save_button.text = tr("Save now")
+	save_button.theme_type_variation = &"ActionButton"
+	save_button.custom_minimum_size = Vector2(0, 40)
+	save_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	save_button.pressed.connect(func() -> void:
+		SaveManager.save_game(SaveFormat.KIND_MANUAL)
+		_sync())
+	game_row.add_child(save_button)
+	var menu_button := Button.new()
+	menu_button.text = tr("Main menu")
+	menu_button.theme_type_variation = &"TabButton"
+	menu_button.custom_minimum_size = Vector2(0, 40)
+	menu_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_button.pressed.connect(func() -> void:
+		SaveManager.ask_leave(tr("Return to the main menu?"), tr("Save and exit"),
+			tr("Exit without saving"), SaveManager.end_session))
+	game_row.add_child(menu_button)
+
 	box.add_child(HSeparator.new())
 	var close := Button.new()
 	close.text = tr("Close")
@@ -68,6 +100,11 @@ func _ready() -> void:
 
 	visibility_changed.connect(_sync)
 	UiTheme.changed.connect(_sync)
+	# Czas od ostatniego zapisu odświeżamy co sekundę, gdy okno jest otwarte.
+	_timer = Timer.new()
+	_timer.wait_time = 1.0
+	_timer.timeout.connect(_sync)
+	add_child(_timer)
 	_sync()
 
 
@@ -92,6 +129,14 @@ func _sync() -> void:
 			_palette_seg.select(i)
 	_frame_seg.select(UiTheme.frame_style)
 	_accent_seg.select(0 if UiTheme.per_tab_accent else 1)
+	_game_box.visible = SaveManager.session_active
+	if SaveManager.session_active:
+		_save_info.text = tr("Slot %d  ·  last saved %s ago") % [
+			SaveManager.active_slot, SaveFormat.duration_text(SaveManager.seconds_since_save())]
+	if visible:
+		_timer.start()
+	else:
+		_timer.stop()
 
 
 func _on_dim_input(event: InputEvent) -> void:

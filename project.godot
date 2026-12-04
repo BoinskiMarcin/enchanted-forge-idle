@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Enchanted Forge Idle"
-run/main_scene="res://scenes/main/main.tscn"
+run/main_scene="res://scenes/menu/main_menu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -22,6 +22,7 @@ GameConfig="*uid://drdgr3mosbai0"
 GameState="*uid://qxl0d6h3lceq"
 CombatManager="*uid://dtared0wo116p"
 UiTheme="*res://autoload/ui_theme.gd"
+SaveManager="*res://autoload/save_manager.gd"
 
 [display]
 
