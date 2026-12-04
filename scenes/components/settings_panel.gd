@@ -72,17 +72,23 @@ func _ready() -> void:
 	game_row.add_theme_constant_override("separation", 8)
 	_game_box.add_child(game_row)
 	var save_button := Button.new()
-	save_button.text = tr("Save now")
+	save_button.text = tr("Save")
 	save_button.theme_type_variation = &"ActionButton"
 	save_button.custom_minimum_size = Vector2(0, 40)
 	save_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	save_button.pressed.connect(func() -> void:
-		SaveManager.save_game(SaveFormat.KIND_MANUAL)
-		_sync())
+		SaveManager.open_save_dialog(self, _sync))
 	game_row.add_child(save_button)
+	var load_button := Button.new()
+	load_button.text = tr("Load")
+	load_button.theme_type_variation = &"SecondaryButton"
+	load_button.custom_minimum_size = Vector2(0, 40)
+	load_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	load_button.pressed.connect(func() -> void: SaveManager.open_load_dialog(self))
+	game_row.add_child(load_button)
 	var menu_button := Button.new()
 	menu_button.text = tr("Main menu")
-	menu_button.theme_type_variation = &"TabButton"
+	menu_button.theme_type_variation = &"SecondaryButton"
 	menu_button.custom_minimum_size = Vector2(0, 40)
 	menu_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	menu_button.pressed.connect(func() -> void:

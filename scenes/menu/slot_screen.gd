@@ -4,9 +4,16 @@ extends Control
 ## zapis, Load save = lista wszystkich zapisów slotu, Import = dodanie pliku do slotu).
 ## Z listy zapisów można też wczytać, wyeksportować i usunąć pojedynczy zapis.
 
-enum Mode { NEW, LOAD }
+## NEW/LOAD – wybór slotu z menu głównego. SAVE – ręczny zapis w aktywnym slocie (nowy z nazwą
+## albo nadpisanie). SAVES – lista zapisów aktywnego slotu do wczytania w trakcie gry.
+enum Mode { NEW, LOAD, SAVE, SAVES }
+
+## Zapis ręczny został wykonany (okno zamyka się samo).
+signal saved
 
 var mode: int = Mode.NEW
+var target_slot: int = 0
+var _name_edit: LineEdit
 var _body: VBoxContainer
 var _status: Label
 var _file_dialog: FileDialog
@@ -14,8 +21,9 @@ var _pending_slot: int = 0
 var _pending_save_path: String = ""
 
 
-func setup(p_mode: int) -> SlotScreen:
+func setup(p_mode: int, p_slot: int = 0) -> SlotScreen:
 	mode = p_mode
+	target_slot = p_slot
 	return self
 
 
@@ -44,7 +52,13 @@ func _ready() -> void:
 	_file_dialog.add_filter("*.json", tr("Save files"))
 	_file_dialog.file_selected.connect(_on_file_chosen)
 	add_child(_file_dialog)
-	_show_slots()
+	match mode:
+		Mode.SAVE:
+			_show_save_dialog()
+		Mode.SAVES:
+			_show_saves(target_slot)
+		_:
+			_show_slots()
 
 
 ## Komunikat pod listą (ukryty, dopóki nic nie ma do powiedzenia).
@@ -79,7 +93,7 @@ func _footer(back_text: String, back_action: Callable) -> void:
 	var back := Button.new()
 	back.text = back_text
 	back.custom_minimum_size = Vector2(0, 40)
-	back.theme_type_variation = &"TabButton"
+	back.theme_type_variation = &"SecondaryButton"
 	back.pressed.connect(back_action)
 	_body.add_child(back)
 
@@ -124,10 +138,10 @@ func _slot_row(slot: int) -> Control:
 		var cont := _button(tr("Continue"), &"ActionButton", func() -> void: _on_continue(slot))
 		cont.disabled = newest.is_empty()
 		row.add_child(cont)
-		var list := _button(tr("Load save"), &"TabButton", func() -> void: _show_saves(slot))
+		var list := _button(tr("Load save"), &"SecondaryButton", func() -> void: _show_saves(slot))
 		list.disabled = saves.is_empty()
 		row.add_child(list)
-		row.add_child(_button(tr("Import"), &"TabButton", func() -> void: _begin_import(slot)))
+		row.add_child(_button(tr("Import"), &"SecondaryButton", func() -> void: _begin_import(slot)))
 	return panel
 
 
@@ -138,6 +152,14 @@ func _button(text: String, style: StringName, action: Callable) -> Button:
 	button.custom_minimum_size = Vector2(130, 44)
 	button.pressed.connect(action)
 	return button
+
+
+func _save_title(entry: Dictionary) -> String:
+	if not entry["valid"]:
+		return tr("Damaged file")
+	if entry["kind"] == SaveFormat.KIND_AUTO:
+		return tr("Autosave")
+	return entry["name"] if entry["name"] != "" else tr("Manual save")
 
 
 ## "Level 12 · Zone 2 · 1 h 4 min · saved 2026-12-01 17:20"
@@ -189,7 +211,7 @@ func _show_saves(slot: int) -> void:
 	_body.add_child(scroll)
 	for entry in SaveManager.list_saves(slot):
 		list.add_child(_save_row(slot, entry))
-	_footer(tr("Back"), _show_slots)
+	_footer(tr("Back"), queue_free if mode == Mode.SAVES else _show_slots)
 
 
 func _save_row(slot: int, entry: Dictionary) -> Control:
@@ -203,8 +225,7 @@ func _save_row(slot: int, entry: Dictionary) -> Control:
 	row.add_child(info)
 	var title := Label.new()
 	title.theme_type_variation = &"HeaderLabel"
-	title.text = (tr("Autosave") if entry["kind"] == SaveFormat.KIND_AUTO else tr("Manual save")) \
-		if entry["valid"] else tr("Damaged file")
+	title.text = _save_title(entry)
 	info.add_child(title)
 	var detail := Label.new()
 	detail.theme_type_variation = &"DimLabel"
@@ -216,18 +237,31 @@ func _save_row(slot: int, entry: Dictionary) -> Control:
 	load_button.custom_minimum_size = Vector2(90, 40)
 	load_button.disabled = not entry["valid"]
 	row.add_child(load_button)
-	var export_button := _button(tr("Export"), &"TabButton", func() -> void: _begin_export(path))
+	var export_button := _button(tr("Export"), &"SecondaryButton", func() -> void: _begin_export(path))
 	export_button.custom_minimum_size = Vector2(90, 40)
 	export_button.disabled = not entry["valid"]
 	row.add_child(export_button)
-	var delete_button := _button(tr("Delete"), &"TabButton", func() -> void: _on_delete(slot, path))
+	var delete_button := _button(tr("Delete"), &"SecondaryButton", func() -> void: _on_delete(slot, path))
 	delete_button.custom_minimum_size = Vector2(90, 40)
 	row.add_child(delete_button)
 	return panel
 
 
-func _on_load(slot: int, path: String) -> void:
-	var error := SaveManager.start_load(slot, path)
+func _on_load(slot_id: int, path: String) -> void:
+	if not SaveManager.session_active:
+		_load_now(slot_id, path)
+		return
+	# W trakcie gry wczytanie porzuca niezapisany postęp.
+	ConfirmDialog.ask(self, tr("Load this save?"),
+		tr("Progress since your last save will be lost.") + "\n"
+		+ tr("Last saved: %s ago.") % SaveFormat.duration_text(SaveManager.seconds_since_save()), [
+		{"text": tr("Load"), "style": &"ActionButton", "action": func() -> void: _load_now(slot_id, path)},
+		{"text": tr("Cancel"), "cancel": true},
+	])
+
+
+func _load_now(slot_id: int, path: String) -> void:
+	var error := SaveManager.start_load(slot_id, path)
 	if error != "":
 		_say(error)
 
@@ -237,7 +271,10 @@ func _on_delete(slot: int, path: String) -> void:
 		{"text": tr("Delete"), "style": &"ActionButton", "action": func() -> void:
 			SaveStore.delete_save(path)
 			if SaveManager.list_saves(slot).is_empty():
-				_show_slots()
+				if mode == Mode.SAVES:
+					queue_free()
+				else:
+					_show_slots()
 			else:
 				_show_saves(slot)},
 		{"text": tr("Cancel"), "cancel": true},
@@ -265,3 +302,105 @@ func _on_file_chosen(target: String) -> void:
 		_say(tr("Save imported into slot %d.") % _pending_slot)
 	else:
 		_say(tr(result["error"]))
+
+
+# ---------- Ręczny zapis ----------
+
+func _manual_saves() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for entry in SaveManager.list_saves(target_slot):
+		if entry["valid"] and entry["kind"] == SaveFormat.KIND_MANUAL:
+			result.append(entry)
+	return result
+
+
+func _show_save_dialog() -> void:
+	_clear()
+	_title(tr("Save game: slot %d") % target_slot)
+	var manual := _manual_saves()
+
+	var new_label := Label.new()
+	new_label.text = tr("New save")
+	new_label.theme_type_variation = &"DimLabel"
+	_body.add_child(new_label)
+	var new_row := HBoxContainer.new()
+	new_row.add_theme_constant_override("separation", 8)
+	_body.add_child(new_row)
+	_name_edit = LineEdit.new()
+	_name_edit.max_length = 40
+	_name_edit.placeholder_text = tr("Save name")
+	_name_edit.text = tr("Save %d") % (manual.size() + 1)
+	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name_edit.custom_minimum_size = Vector2(0, 44)
+	_name_edit.text_submitted.connect(func(_text: String) -> void: _create_save())
+	new_row.add_child(_name_edit)
+	new_row.add_child(_button(tr("Create new save"), &"ActionButton", _create_save))
+	_name_edit.select_all.call_deferred()
+	_name_edit.grab_focus.call_deferred()
+
+	var over_label := Label.new()
+	over_label.text = tr("Or overwrite an existing save")
+	over_label.theme_type_variation = &"DimLabel"
+	_body.add_child(over_label)
+	if manual.is_empty():
+		var none := Label.new()
+		none.text = tr("No manual saves yet.")
+		none.theme_type_variation = &"DimLabel"
+		_body.add_child(none)
+	else:
+		var list := VBoxContainer.new()
+		list.add_theme_constant_override("separation", 6)
+		var scroll := PaddedScroll.wrap(list)
+		scroll.custom_minimum_size = Vector2(0, 220)
+		_body.add_child(scroll)
+		for entry in manual:
+			list.add_child(_overwrite_row(entry))
+	_footer(tr("Cancel"), queue_free)
+
+
+func _overwrite_row(entry: Dictionary) -> Control:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"InsetPanel"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	panel.add_child(row)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	var title := Label.new()
+	title.theme_type_variation = &"HeaderLabel"
+	title.text = _save_title(entry)
+	info.add_child(title)
+	var detail := Label.new()
+	detail.theme_type_variation = &"DimLabel"
+	detail.text = _summary_text(entry)
+	info.add_child(detail)
+	var path: String = entry["path"]
+	var save_name := str(entry["name"])
+	var button := _button(tr("Overwrite"), &"SecondaryButton", func() -> void: _confirm_overwrite(path, save_name))
+	button.custom_minimum_size = Vector2(120, 40)
+	row.add_child(button)
+	return panel
+
+
+func _create_save() -> void:
+	var save_name := _name_edit.text.strip_edges()
+	if save_name == "":
+		save_name = tr("Save %d") % (_manual_saves().size() + 1)
+	_finish_save(save_name, "")
+
+
+func _confirm_overwrite(path: String, save_name: String) -> void:
+	ConfirmDialog.ask(self, tr("Overwrite this save?"),
+		tr("The save \"%s\" will be replaced with your current progress.") % (save_name if save_name != "" else tr("Manual save")), [
+		{"text": tr("Overwrite"), "style": &"ActionButton", "action": func() -> void: _finish_save(save_name, path)},
+		{"text": tr("Cancel"), "cancel": true},
+	])
+
+
+func _finish_save(save_name: String, overwrite_path: String) -> void:
+	if SaveManager.save_game(SaveFormat.KIND_MANUAL, save_name, overwrite_path):
+		saved.emit()
+		queue_free()
+	else:
+		_say(tr("Saving failed."))

@@ -8,7 +8,7 @@ extends RefCounted
 ##   PanelContainer: CardPanel, InsetPanel, TranslucentPanel, ItemSlotPanel,
 ##                   SidebarPanel, TopBarPanel, BottomBarPanel,
 ##                   UnitCardPlayer/Enemy/Boss, UnitNameBarPlayer/Enemy/Boss
-##   Button:         ActionButton, PremiumButton, TabButton, SegmentButton, ToggleButton
+##   Button:         ActionButton, PremiumButton, TabButton, SecondaryButton, SegmentButton, ToggleButton
 ##   ProgressBar:    HpBar, EnemyBar, BossBar
 ##   Label:          TitleLabel, HeaderLabel, DimLabel, PositiveLabel, NegativeLabel, WarningLabel
 
@@ -206,16 +206,27 @@ static func _buttons(t: Theme, p: UiPalette, frame: int, accent: Color) -> void:
 	t.set_constant("h_separation", "PremiumButton", 10)
 	t.set_constant("icon_max_width", "PremiumButton", 32)
 
-	# Przycisk zakładki w bocznym pasku: płaski, aktywny ma pasek akcentu z lewej.
+	# Przycisk zakładki w bocznym pasku: płaski; najechany i aktywny mają ramkę akcentu
+	# dookoła całego przycisku (aktywny dodatkowo wypełnienie).
 	_variation(t, &"TabButton", &"Button")
 	var side_margins := Vector4(14, 8, 10, 8)
-	var normal := _box(Color(p.panel_inset, 0.0), Color(accent, 0.0), frame, {"radius": 3, "sides": Vector4i(4, 0, 0, 0), "margins": side_margins})
-	var hover := _box(p.panel, Color(accent, 0.0), frame, {"radius": 3, "sides": Vector4i(4, 0, 0, 0), "margins": side_margins})
-	var active := _box(p.panel_raised, accent, frame, {"radius": 3, "sides": Vector4i(4, 0, 0, 0), "margins": side_margins})
+	var normal := _box(Color(p.panel_inset, 0.0), Color(accent, 0.0), frame, {"radius": 3, "sides": Vector4i(2, 2, 2, 2), "margins": side_margins})
+	var hover := _box(p.panel, Color(accent, 0.55), frame, {"radius": 3, "sides": Vector4i(2, 2, 2, 2), "margins": side_margins})
+	var active := _box(p.panel_raised, accent, frame, {"radius": 3, "sides": Vector4i(2, 2, 2, 2), "margins": side_margins})
 	_button_styles(t, "TabButton", normal, hover, active, normal)
 	_button_colors(t, "TabButton", p.text_dim, p.text, p.text, Color(p.text_dim, 0.5))
 	t.set_constant("h_separation", "TabButton", 10)
 	t.set_constant("icon_max_width", "TabButton", 32)
+
+	# Przycisk pomocniczy (menu, listy zapisów, okna): zawsze widoczna ramka, po najechaniu akcent.
+	_variation(t, &"SecondaryButton", &"Button")
+	var menu_m := Vector4(16, 8, 16, 8)
+	_button_styles(t, "SecondaryButton",
+		_box(p.panel_raised, edge, frame, {"margins": menu_m}),
+		_box(p.panel_raised, accent, frame, {"margins": menu_m}),
+		_box(Color(accent, 0.3), accent, frame, {"margins": menu_m}),
+		_box(p.panel, edge, frame, {"margins": menu_m}))
+	_button_colors(t, "SecondaryButton", p.text, p.text, p.text, Color(p.text_dim, 0.5))
 
 	# Segment (wybór jednej opcji z kilku): wybrany ma ciemne wypełnienie w barwie akcentu i obrys.
 	_variation(t, &"SegmentButton", &"Button")

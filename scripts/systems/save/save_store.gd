@@ -20,7 +20,7 @@ static func list_saves(dir: String) -> Array[Dictionary]:
 		if not file.ends_with(EXT):
 			continue
 		var path := dir.path_join(file)
-		var entry := {"path": path, "file": file, "valid": false, "error": "", "saved_at": 0.0, "kind": "", "summary": {}}
+		var entry := {"path": path, "file": file, "valid": false, "error": "", "saved_at": 0.0, "kind": "", "name": "", "summary": {}}
 		var text := FileAccess.get_file_as_string(path)
 		var parsed := SaveFormat.parse(text)
 		if parsed["ok"]:
@@ -28,6 +28,7 @@ static func list_saves(dir: String) -> Array[Dictionary]:
 			entry["valid"] = true
 			entry["saved_at"] = float(data.get("saved_at", 0.0))
 			entry["kind"] = str(data.get("kind", SaveFormat.KIND_MANUAL))
+			entry["name"] = str(data.get("name", ""))
 			entry["summary"] = data.get("summary", {})
 		else:
 			entry["error"] = parsed["error"]

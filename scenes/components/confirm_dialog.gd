@@ -49,7 +49,7 @@ func _build(title_text: String, message: String, options: Array) -> void:
 	for option in options:
 		var button := Button.new()
 		button.text = option.get("text", "")
-		button.theme_type_variation = option.get("style", &"TabButton")
+		button.theme_type_variation = option.get("style", &"SecondaryButton")
 		button.custom_minimum_size = Vector2(0, 40)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var action: Callable = option.get("action", Callable())

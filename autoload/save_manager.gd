@@ -114,29 +114,48 @@ func end_session() -> void:
 
 # ---------- Zapisywanie ----------
 
-## Zapisuje bieżący stan w aktywnym slocie. Zwraca true przy sukcesie.
-func save_game(kind: String = SaveFormat.KIND_MANUAL) -> bool:
+## Zapisuje bieżący stan w aktywnym slocie. Zapis ręczny ma nazwę; `overwrite_path` podmienia
+## istniejący zapis (nowy plik powstaje najpierw, stary jest usuwany dopiero po sukcesie).
+func save_game(kind: String = SaveFormat.KIND_MANUAL, save_name: String = "", overwrite_path: String = "") -> bool:
 	if not session_active or active_slot <= 0:
 		return false
 	var dir := slot_path(active_slot)
-	if kind == SaveFormat.KIND_MANUAL and config.manual_keep > 0 \
+	if kind == SaveFormat.KIND_MANUAL and overwrite_path == "" and config.manual_keep > 0 \
 			and SaveStore.count_kind(dir, kind) >= config.manual_keep:
-		_show_toast(tr("Manual save limit reached. Delete an old save first."))
+		_show_toast(tr("Manual save limit reached. Overwrite or delete an old save."))
 		return false
 	var now := Time.get_unix_time_from_system()
-	var data := SaveFormat.build(GameState.to_save_data(), UiTheme.to_save_data(), kind, _summary(), now)
+	var data := SaveFormat.build(GameState.to_save_data(), UiTheme.to_save_data(), kind, _summary(), now, save_name)
 	var path := SaveStore.write(dir, data)
 	_since_autosave = 0.0
 	if path.is_empty():
 		_show_toast(tr("Saving failed!"))
 		push_error("SaveManager: could not write a save to %s" % dir)
 		return false
+	if overwrite_path != "" and overwrite_path != path:
+		SaveStore.delete_save(overwrite_path)
 	last_save_unix = now
 	if kind == SaveFormat.KIND_AUTO:
 		SaveStore.prune(dir, kind, config.autosave_keep)
 	_show_toast(tr("Game saved") if kind == SaveFormat.KIND_MANUAL else tr("Autosaved"))
 	saved.emit(kind)
 	return true
+
+
+## Okno ręcznego zapisu: nowy zapis z nazwą albo nadpisanie istniejącego. `on_saved` po sukcesie.
+func open_save_dialog(host: Node, on_saved: Callable = Callable()) -> SlotScreen:
+	var screen := SlotScreen.new().setup(SlotScreen.Mode.SAVE, active_slot)
+	if on_saved.is_valid():
+		screen.saved.connect(on_saved)
+	host.add_child(screen)
+	return screen
+
+
+## Lista wszystkich zapisów aktywnego slotu (wczytywanie z poziomu gry).
+func open_load_dialog(host: Node) -> SlotScreen:
+	var screen := SlotScreen.new().setup(SlotScreen.Mode.SAVES, active_slot)
+	host.add_child(screen)
+	return screen
 
 
 func seconds_since_save() -> float:
@@ -171,8 +190,7 @@ func ask_leave(title: String, save_text: String, discard_text: String, leave: Ca
 		+ tr("Last saved: %s ago.") % SaveFormat.duration_text(seconds_since_save())
 	ConfirmDialog.ask(_layer, title, message, [
 		{"text": save_text, "style": &"ActionButton", "action": func() -> void:
-			if save_game(SaveFormat.KIND_MANUAL):
-				leave.call()},
+			open_save_dialog(_layer, leave)},
 		{"text": discard_text, "action": leave},
 		{"text": tr("Cancel"), "cancel": true},
 	])

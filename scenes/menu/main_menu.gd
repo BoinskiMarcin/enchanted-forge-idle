@@ -29,8 +29,8 @@ func _ready() -> void:
 
 	_add_button(box, tr("New game"), &"ActionButton", func() -> void: _open_slots(SlotScreen.Mode.NEW))
 	_add_button(box, tr("Load game"), &"ActionButton", func() -> void: _open_slots(SlotScreen.Mode.LOAD))
-	_add_button(box, tr("Settings"), &"TabButton", func() -> void: _settings.visible = true)
-	_add_button(box, tr("Quit"), &"TabButton", func() -> void: get_tree().quit())
+	_add_button(box, tr("Settings"), &"SecondaryButton", func() -> void: _settings.visible = true)
+	_add_button(box, tr("Quit"), &"SecondaryButton", func() -> void: get_tree().quit())
 
 	_settings = Control.new()
 	_settings.set_script(SETTINGS_SCRIPT)

@@ -3,7 +3,7 @@ extends RefCounted
 ## Format pliku zapisu: nagłówek, wersjonowanie i migracje. Czysta logika (bez dostępu do dysku),
 ## dzięki czemu da się ją testować bez uruchamiania gry.
 ##
-## Plik JSON: {"format": int, "saved_at": float, "kind": "auto"|"manual", "summary": {...},
+## Plik JSON: {"format": int, "saved_at": float, "kind": "auto"|"manual", "name": String (ręczne), "summary": {...},
 ##             "game": {...stan GameState...}, "settings": {...personalizacja gracza...}}
 
 ## Aktualna wersja formatu. Zmieniając strukturę "game", podnieś ją i dopisz krok w _migrate_step.
@@ -13,8 +13,10 @@ const KIND_AUTO := "auto"
 const KIND_MANUAL := "manual"
 
 
-static func build(game: Dictionary, settings: Dictionary, kind: String, summary: Dictionary, now: float) -> Dictionary:
+static func build(game: Dictionary, settings: Dictionary, kind: String, summary: Dictionary, now: float,
+		save_name: String = "") -> Dictionary:
 	return {
+		"name": save_name,
 		"format": CURRENT_VERSION,
 		"saved_at": now,
 		"kind": kind,

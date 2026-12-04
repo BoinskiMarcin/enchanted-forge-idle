@@ -30,6 +30,8 @@ func _ready() -> void:
 	_content.add_child(_tab_background)
 	_build_buttons()
 	_build_settings()
+	UiTheme.tab_theme_changed.connect(_apply_tab_theme)
+	_apply_tab_theme()
 	var first := _first_tab_id()
 	if first != &"":
 		_open_tab(first)
@@ -102,6 +104,11 @@ func _find_definition(id: StringName) -> TabDefinition:
 		if tab != null and tab.id == id:
 			return tab
 	return null
+
+
+## Akcent zakładki obejmuje tylko jej zawartość (reszta gry ma kolor motywu).
+func _apply_tab_theme() -> void:
+	_content.theme = UiTheme.tab_theme
 
 
 func _open_tab(id: StringName) -> void:
