@@ -12,6 +12,8 @@ odpowiedniego pliku `.tres`. Brak grafiki = kolorowy placeholder (nic się nie p
 | Gracz | `data/config/combat_config.tres` | `player_texture` |
 | Tło areny strefy | `data/zones/*.tres` | `background` |
 | Ikona zakładki | `data/tabs/*.tres` | `icon` |
+| Tło menu głównego | `data/ui/ui_config.tres` | `menu_background` |
+| Logo menu głównego | `data/ui/ui_config.tres` | `menu_logo` |
 
 Kolory placeholderów to pola `placeholder_color` w tych samych plikach.
 

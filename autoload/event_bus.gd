@@ -42,6 +42,8 @@ signal schematic_unlocked(id: String)
 
 @warning_ignore("unused_signal")
 signal feature_unlocked(id: String)
+## Gracz zmienił opcje craftingu (wzmocnienia ulepszania / opcje enchantingu).
+signal craft_options_changed
 
 # --- Ekwipunek ---
 ## Zmienił się zestaw ZAŁOŻONYCH przedmiotów. Walka resetuje się po tym sygnale.

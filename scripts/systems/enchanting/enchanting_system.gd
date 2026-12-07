@@ -6,6 +6,7 @@ extends RefCounted
 ## Działa też na przedmiotach założonych (statystyki odświeżają się na żywo).
 
 const FEATURE_ID := "enchanting"
+const OPTIONS_FEATURE_ID := "enchant_options"
 
 
 static func is_unlocked() -> bool:
@@ -19,6 +20,66 @@ static func unlock_level() -> int:
 		if (unlocks[level] as PackedStringArray).has(FEATURE_ID):
 			return int(level)
 	return -1
+
+
+static func options_unlocked() -> bool:
+	return GameState.has_feature(OPTIONS_FEATURE_ID)
+
+
+static func options_unlock_level() -> int:
+	var unlocks := GameConfig.combat.feature_unlocks
+	for level in unlocks:
+		if (unlocks[level] as PackedStringArray).has(OPTIONS_FEATURE_ID):
+			return int(level)
+	return -1
+
+
+# ---------- Opcje przelosowania (tylko przy losowaniu kompletu, nie przy dodawaniu) ----------
+
+## Rodzaj z trybu "tylko prefixy/suffixy" (-1 = dowolny).
+static func chosen_kind() -> int:
+	match GameState.opt_enchant_mode:
+		1: return AffixDefinition.Kind.PREFIX
+		2: return AffixDefinition.Kind.SUFFIX
+	return -1
+
+
+## Czy wybrany tryb prefix/suffix działa na tym przedmiocie (jest reroll i slot tego rodzaju).
+static func side_mode_usable(inst: ItemInstance, mode: int) -> bool:
+	if inst == null or can_add(inst) or max_affixes(inst.get_definition()) <= 0:
+		return false
+	var limit := AffixSystem.limits(inst.get_definition())
+	return int(limit["prefixes"] if mode == 1 else limit["suffixes"]) > 0
+
+
+static func skip_tier_usable(inst: ItemInstance) -> bool:
+	if inst == null or can_add(inst) or max_affixes(inst.get_definition()) <= 0:
+		return false
+	return int(AffixSystem.limits(inst.get_definition())["max_tier"]) > GameConfig.items.enchant_skip_tier_min - 1
+
+
+## Rodzaj faktycznie losowany teraz (-1 = wszystkie): tryb musi być wybrany i działać.
+static func active_kind(inst: ItemInstance) -> int:
+	if not options_unlocked() or GameState.opt_enchant_mode == 0 or not side_mode_usable(inst, GameState.opt_enchant_mode):
+		return -1
+	return chosen_kind()
+
+
+## Najniższy tier faktycznie losowany teraz (1 = bez ograniczenia).
+static func active_min_tier(inst: ItemInstance) -> int:
+	if options_unlocked() and GameState.opt_enchant_skip_tier and skip_tier_usable(inst):
+		return GameConfig.items.enchant_skip_tier_min
+	return 1
+
+
+## Mnożnik kosztu aktywnych opcji (mnożą się).
+static func cost_multiplier(inst: ItemInstance) -> float:
+	var result := 1.0
+	if active_kind(inst) >= 0:
+		result *= GameConfig.items.enchant_side_cost_mult
+	if active_min_tier(inst) > 1:
+		result *= GameConfig.items.enchant_skip_tier_cost_mult
+	return result
 
 
 ## Ile affixów maksymalnie może mieć przedmiot (limity materiału).
@@ -36,8 +97,10 @@ static func can_add(inst: ItemInstance) -> bool:
 ## (koszt bazowy * liczba affixów).
 static func cost(inst: ItemInstance) -> Dictionary:
 	var cfg := GameConfig.items
-	var amount := cfg.enchant_add_cost if can_add(inst) else cfg.enchant_add_cost * maxi(1, inst.affixes.size())
-	return {cfg.enchant_material_id: amount}
+	if can_add(inst):
+		return {cfg.enchant_material_id: cfg.enchant_add_cost}
+	var amount := float(cfg.enchant_add_cost * maxi(1, inst.affixes.size())) * cost_multiplier(inst)
+	return {cfg.enchant_material_id: maxi(1, ceili(snappedf(amount, 0.0001)))}
 
 
 ## &"ok", &"unknown", &"locked", &"no_affixes" albo &"not_enough".
@@ -63,11 +126,13 @@ static func enchant(uid: int) -> Dictionary:
 		return {"result": status, "affixes": inst.affixes if inst != null else [], "new": {}}
 	var adding := can_add(inst)
 	var price := cost(inst)
+	var kind := active_kind(inst)
+	var min_tier := active_min_tier(inst)
 	GameState.spend(price)
 	var added := {}
 	if adding:
 		added = AffixSystem.add_one(uid)
 	else:
-		AffixSystem.reroll(uid)
+		AffixSystem.reroll(uid, kind, min_tier)
 	EventBus.item_enchanted.emit(uid, not adding)
 	return {"result": &"added" if adding else &"rerolled", "affixes": inst.affixes, "new": added}

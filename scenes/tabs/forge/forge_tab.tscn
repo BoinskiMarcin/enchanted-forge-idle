@@ -126,6 +126,36 @@ theme_override_constants/h_separation = 28
 theme_override_constants/v_separation = 4
 columns = 3
 
+[node name="BoostColumn" type="VBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="BoostTitle" type="Label" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow/BoostColumn"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Boosts (optional)"
+
+[node name="BoostChanceButton" type="Button" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow/BoostColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ToggleButton"
+toggle_mode = true
+alignment = 0
+
+[node name="BoostDowngradeButton" type="Button" parent="Margin/Backing/Layout/Upgrade/UpgradeBody/SelectedRow/BoostColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ToggleButton"
+toggle_mode = true
+alignment = 0
+
 [node name="Details" type="HBoxContainer" parent="Margin/Backing/Layout/Upgrade/UpgradeBody"]
 unique_name_in_owner = true
 layout_mode = 2

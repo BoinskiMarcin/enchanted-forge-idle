@@ -22,12 +22,23 @@ var _ids_before: Array[String] = []
 @onready var _result_label: Label = %ResultLabel
 @onready var _hint_label: Label = %HintLabel
 @onready var _button: Button = %EnchantButton
+@onready var _options_box: Control = %OptionsBox
+@onready var _skip_tier_button: Button = %SkipTierButton
+@onready var _options_hint: Label = %OptionsHint
+var _mode_seg: SegmentedControl
 
 var _selected_uid: int = GameState.selected_item_uid
 
 
 func _ready() -> void:
 	_button.pressed.connect(_on_button_pressed)
+	# Tryb losowania: Any / Prefix only / Suffix only (segment tuż pod tytułem opcji).
+	_mode_seg = SegmentedControl.new().setup([tr("Any"), tr("Prefix only"), tr("Suffix only")])
+	_mode_seg.selected.connect(func(index: int) -> void: GameState.set_option(&"enchant_mode", index))
+	_options_box.add_child(_mode_seg)
+	_options_box.move_child(_mode_seg, 0)
+	_skip_tier_button.toggled.connect(func(on: bool) -> void: GameState.set_option(&"enchant_skip_tier", on))
+	EventBus.craft_options_changed.connect(_refresh)
 	EventBus.materials_changed.connect(func(_id: String, _amount: int) -> void: _refresh())
 	EventBus.feature_unlocked.connect(func(_id: String) -> void: _refresh())
 	EventBus.inventory_changed.connect(_refresh)
@@ -48,6 +59,7 @@ func _refresh() -> void:
 	_locked_label.visible = not unlocked
 	_body.visible = unlocked
 	_footer.visible = unlocked
+	_options_box.visible = false
 	if not unlocked:
 		_locked_label.text = tr("Enchanting unlocks after defeating a monster on level %d.") % EnchantingSystem.unlock_level()
 		_show_no_item(tr("Select an item to enchant it."))
@@ -76,11 +88,40 @@ func _refresh() -> void:
 	_button.text = tr("Enchant") if adding else tr("Reroll affixes")
 	_description_label.text = tr("Adds one random affix, up to the item's limit.") if adding \
 		else tr("Rerolls all affixes at once. The old ones are lost. Costs the base price for every affix.")
+	_refresh_options(inst)
 	_cost_row.visible = true
 	_rebuild_cost(inst)
 	var status := EnchantingSystem.check(_selected_uid)
 	_button.disabled = status != &"ok"
 	_hint_label.text = _reason_text(status)
+
+
+## Opcje przelosowania: widoczne po odblokowaniu, działają tylko przy losowaniu kompletu.
+## Wybór zostaje, gdy opcja nie działa – wtedy jest wygaszona, a podpowiedź mówi dlaczego.
+func _refresh_options(inst: ItemInstance) -> void:
+	_options_box.visible = EnchantingSystem.options_unlocked()
+	if not _options_box.visible:
+		return
+	var cfg := GameConfig.items
+	_mode_seg.select(GameState.opt_enchant_mode)
+	_mode_seg.set_dimmed(1, not EnchantingSystem.side_mode_usable(inst, 1))
+	_mode_seg.set_dimmed(2, not EnchantingSystem.side_mode_usable(inst, 2))
+	_skip_tier_button.text = tr("Skip lowest tier  ·  ×%s cost") % _num(cfg.enchant_skip_tier_cost_mult)
+	_skip_tier_button.set_pressed_no_signal(GameState.opt_enchant_skip_tier)
+	var skip_usable := EnchantingSystem.skip_tier_usable(inst)
+	_skip_tier_button.modulate = Color.WHITE if skip_usable else Color(1, 1, 1, 0.5)
+
+	# Podpowiedź tylko wtedy, gdy opcje chwilowo nie działają (dodawanie affixów).
+	var adding := EnchantingSystem.can_add(inst)
+	_options_hint.visible = adding
+	_options_hint.text = tr("Only when rerolling a full item.")
+	_mode_seg.tooltip_text = tr("Prefix only / Suffix only costs ×%s.") % _num(cfg.enchant_side_cost_mult)
+	_skip_tier_button.tooltip_text = tr("Excludes the lowest tier (T1) from the roll.")
+
+
+## 1.5 -> "1.5", 2.25 -> "2.25", 2.0 -> "2".
+func _num(value: float) -> String:
+	return ("%.2f" % value).rstrip("0").rstrip(".")
 
 
 ## Aktualne affixy: prefixy, kreska i suffixy (kreska tylko gdy są oba rodzaje).
@@ -126,6 +167,12 @@ func _rebuild_cost(inst: ItemInstance) -> void:
 			tr(def.display_name) if def else str(material_id),
 			NumberFormat.short(float(cost[material_id])))
 		chip.modulate = Color.WHITE if GameState.get_material(str(material_id)) >= int(cost[material_id]) else UiTheme.palette.negative.lightened(0.2)
+	var multiplier := EnchantingSystem.cost_multiplier(inst)
+	if not is_equal_approx(multiplier, 1.0):
+		var mult_label := Label.new()
+		mult_label.theme_type_variation = &"DimLabel"
+		mult_label.text = "×" + _num(multiplier)
+		_cost_chips.add_child(mult_label)
 
 
 func _on_button_pressed() -> void:

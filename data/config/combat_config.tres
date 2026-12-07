@@ -27,7 +27,9 @@ schematic_unlocks = {
 }
 feature_unlocks = {
 15: PackedStringArray("upgrading"),
-21: PackedStringArray("enchanting")
+21: PackedStringArray("enchanting"),
+40: PackedStringArray("upgrade_boosts"),
+50: PackedStringArray("enchant_options")
 }
 zones = [ExtResource("2"), ExtResource("3"), ExtResource("zone3"), ExtResource("zone4"), ExtResource("zone5")]
 materials = [ExtResource("4"), ExtResource("iron_ore"), ExtResource("arcane_dust")]

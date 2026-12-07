@@ -25,6 +25,9 @@ const CHIP_SCENE: PackedScene = preload("res://scenes/components/resource_chip.t
 @onready var _chance_label: Label = %ChanceLabel
 @onready var _upgrade_button: Button = %UpgradeButton
 @onready var _hint_label: Label = %HintLabel
+@onready var _boost_column: Control = %BoostColumn
+@onready var _boost_chance_button: Button = %BoostChanceButton
+@onready var _boost_downgrade_button: Button = %BoostDowngradeButton
 @onready var _result_label: Label = %ResultLabel
 
 @onready var _salvage_frame: Control = %SalvageFrame
@@ -56,6 +59,9 @@ func _ready() -> void:
 	_main_tabs.tab_changed.connect(func(index: int) -> void: GameState.ui_forge_tab = index)
 	_material_tabs.tab_changed.connect(_on_material_tab_changed)
 	_upgrade_button.pressed.connect(_on_upgrade_pressed)
+	_boost_chance_button.toggled.connect(func(on: bool) -> void: GameState.set_option(&"upgrade_chance", on))
+	_boost_downgrade_button.toggled.connect(func(on: bool) -> void: GameState.set_option(&"upgrade_downgrade", on))
+	EventBus.craft_options_changed.connect(_refresh_upgrade)
 	EventBus.materials_changed.connect(func(_id: String, _amount: int) -> void: _on_state_changed())
 	EventBus.schematic_unlocked.connect(func(_id: String) -> void: _on_state_changed())
 	EventBus.feature_unlocked.connect(func(_id: String) -> void: _on_state_changed())
@@ -219,6 +225,7 @@ func _refresh_upgrade() -> void:
 		_upgrade_button.disabled = true
 		_hint_label.text = ""
 		_hint_label.visible = false
+		_boost_column.visible = false
 		return
 
 	_selected_label.text = ItemStats.display_name(inst)
@@ -238,12 +245,19 @@ func _refresh_upgrade() -> void:
 		for material_id in cost:
 			var chip := _add_cost_chip(_cost_chips, str(material_id), int(cost[material_id]))
 			chip.modulate = Color.WHITE if GameState.get_material(str(material_id)) >= int(cost[material_id]) else UiTheme.palette.negative.lightened(0.2)
+		var multiplier := UpgradeSystem.cost_multiplier(level)
+		if not is_equal_approx(multiplier, 1.0):
+			var mult_label := Label.new()
+			mult_label.theme_type_variation = &"DimLabel"
+			mult_label.text = "×" + _num(multiplier)
+			_cost_chips.add_child(mult_label)
+	_refresh_boosts(level)
 
 	if at_max:
 		_chance_label.text = ""
 	else:
-		var text := tr("Success chance: %d%%") % roundi(UpgradeSystem.success_chance(level) * 100.0)
-		var downgrade := UpgradeSystem.downgrade_chance(level)
+		var text := tr("Success chance: %d%%") % roundi(UpgradeSystem.effective_success_chance(level) * 100.0)
+		var downgrade := UpgradeSystem.effective_downgrade_chance(level)
 		if downgrade > 0.0:
 			text += " · " + tr("If it fails: %d%% chance to drop one level.") % roundi(downgrade * 100.0)
 		_chance_label.text = text
@@ -252,6 +266,46 @@ func _refresh_upgrade() -> void:
 	_upgrade_button.disabled = status != &"ok"
 	_hint_label.text = _reason_text(status)
 	_hint_label.visible = _hint_label.text != ""
+
+
+## Karty wzmocnień: widoczne dopiero po odblokowaniu. Wybór gracza nie znika, gdy wzmocnienie
+## chwilowo nie działa – karta jest wtedy wygaszona i podaje powód.
+func _refresh_boosts(level: int) -> void:
+	_boost_column.visible = UpgradeSystem.boosts_unlocked()
+	if not _boost_column.visible:
+		return
+	var cfg := GameConfig.items
+	var at_max := level >= UpgradeSystem.max_level()
+	var base_success := UpgradeSystem.success_chance(level)
+	var chance_usable := UpgradeSystem.chance_boost_usable(level)
+	var chance_detail := tr("Success %d%% → %d%%") % [roundi(base_success * 100.0),
+		roundi(minf(1.0, base_success + cfg.boost_chance_bonus) * 100.0)]
+	if not chance_usable:
+		chance_detail = tr("Maximum level reached.") if at_max else tr("Not needed: success is already 100%.")
+	_set_boost_card(_boost_chance_button, tr("Better odds  ·  ×%s cost") % _num(cfg.boost_chance_cost_mult),
+		chance_detail, GameState.opt_upgrade_chance, chance_usable)
+
+	var base_downgrade := UpgradeSystem.downgrade_chance(level)
+	var downgrade_usable := UpgradeSystem.downgrade_boost_usable(level)
+	var downgrade_detail := tr("Downgrade %d%% → %d%%") % [roundi(base_downgrade * 100.0),
+		roundi(base_downgrade * cfg.boost_downgrade_factor * 100.0)]
+	if not downgrade_usable:
+		downgrade_detail = tr("Maximum level reached.") if at_max \
+			else tr("Only from +%d, where downgrade can happen.") % cfg.downgrade_from_level
+	_set_boost_card(_boost_downgrade_button, tr("Downgrade protection  ·  ×%s cost") % _num(cfg.boost_downgrade_cost_mult),
+		downgrade_detail, GameState.opt_upgrade_downgrade, downgrade_usable)
+
+
+func _set_boost_card(button: Button, title: String, detail: String, selected: bool, usable: bool) -> void:
+	button.text = title + "\n" + detail
+	button.set_pressed_no_signal(selected)
+	# Zablokowana opcja zostaje zaznaczona (jeśli była), tylko jest wygaszona i nie liczy się do kosztu.
+	button.modulate = Color.WHITE if usable else Color(1, 1, 1, 0.5)
+
+
+## 1.5 -> "1.5", 2.25 -> "2.25", 2.0 -> "2".
+func _num(value: float) -> String:
+	return ("%.2f" % value).rstrip("0").rstrip(".")
 
 
 ## Tabela Stat | Teraz | Po ulepszeniu. Linie "Nazwa: wartość" z obu list leżą w tej samej kolejności.

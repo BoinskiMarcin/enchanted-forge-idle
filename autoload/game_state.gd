@@ -14,6 +14,12 @@ var materials: Dictionary = {} ## id (String) -> ilość (int)
 
 # --- Odblokowania ---
 var unlocked_schematics: Dictionary = {} ## id (String) -> true
+## Opcje craftingu wybrane przez gracza (NIE są zapisywane – po starcie/wczytaniu wyłączone).
+## Wybór zostaje też wtedy, gdy opcja chwilowo nie działa (np. ochrona downgrade na +3).
+var opt_upgrade_chance: bool = false
+var opt_upgrade_downgrade: bool = false
+var opt_enchant_mode: int = 0 ## 0 = dowolne, 1 = tylko prefixy, 2 = tylko suffixy
+var opt_enchant_skip_tier: bool = false
 var unlocked_features: Dictionary = {} ## id (String) -> true, np. "upgrading"
 
 # --- Ekwipunek (operacje: InventorySystem; tu tylko stan) ---
@@ -124,6 +130,26 @@ func unlock_feature(id: String) -> bool:
 	return true
 
 
+## Funkcje z progiem poziomu odblokowują się też po wczytaniu starego zapisu: jeśli gracz
+## pokonał już potwora na danym poziomie (najwyższy odblokowany poziom jest wyższy), dostaje je.
+func _sync_feature_unlocks() -> void:
+	var unlocks := GameConfig.combat.feature_unlocks
+	for level in unlocks:
+		if highest_unlocked_level > int(level):
+			for id in unlocks[level]:
+				unlocked_features[str(id)] = true
+
+
+## Zmiana opcji craftingu przez UI; powiadamia zakładki.
+func set_option(option: StringName, value: Variant) -> void:
+	match option:
+		&"upgrade_chance": opt_upgrade_chance = bool(value)
+		&"upgrade_downgrade": opt_upgrade_downgrade = bool(value)
+		&"enchant_mode": opt_enchant_mode = clampi(int(value), 0, 2)
+		&"enchant_skip_tier": opt_enchant_skip_tier = bool(value)
+	EventBus.craft_options_changed.emit()
+
+
 # ---------- Przedmioty ----------
 
 func get_item(uid: int) -> ItemInstance:
@@ -144,6 +170,10 @@ func reset() -> void:
 	materials = {}
 	unlocked_schematics = {}
 	unlocked_features = {}
+	opt_upgrade_chance = false
+	opt_upgrade_downgrade = false
+	opt_enchant_mode = 0
+	opt_enchant_skip_tier = false
 	items = {}
 	selected_item_uid = 0
 	ui_forge_tab = 0
@@ -185,6 +215,7 @@ func apply_save_data(data: Dictionary) -> PackedStringArray:
 	reset()
 	highest_unlocked_level = maxi(int(data.get("highest_unlocked_level", 1)), 1)
 	current_level = clampi(int(data.get("current_level", 1)), 1, highest_unlocked_level)
+	_sync_feature_unlocks()
 	auto_progress = bool(data.get("auto_progress", true))
 	auto_boss_unlocked = bool(data.get("auto_boss_unlocked", false))
 	play_time_sec = maxf(float(data.get("play_time_sec", 0.0)), 0.0)

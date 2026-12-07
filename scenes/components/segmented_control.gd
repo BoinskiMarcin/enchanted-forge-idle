@@ -63,3 +63,9 @@ func _add_swatches(button: Button, text: String, colors: Array) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(label)
+
+
+## Wygasza segment (np. opcja chwilowo nie działa). Wybór zostaje, można go też kliknąć.
+func set_dimmed(index: int, dimmed: bool) -> void:
+	if index >= 0 and index < _buttons.size():
+		_buttons[index].modulate = Color(1, 1, 1, 0.5) if dimmed else Color.WHITE

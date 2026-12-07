@@ -29,6 +29,13 @@ extends Resource
 ## Od tego poziomu nieudane ulepszenie może obniżyć poziom o 1.
 @export var downgrade_from_level: int = 7
 @export var downgrade_chance: float = 0.5
+## Opcjonalne wzmocnienia ulepszania (odblokowane funkcją "upgrade_boosts", poziom w combat_config).
+## Wzmocnienie szansy: dodaje punkty procentowe do szansy sukcesu (max 100%).
+@export var boost_chance_bonus: float = 0.2
+@export var boost_chance_cost_mult: float = 1.5
+## Ochrona przed downgrade: szansa na obniżenie poziomu mnożona przez ten czynnik (0.5 = połowa).
+@export var boost_downgrade_factor: float = 0.5
+@export var boost_downgrade_cost_mult: float = 1.5
 
 @export_group("Puste sloty")
 ## Podpowiedź w pustym slocie założonym: typ przedmiotu (sword, shield, helmet, armor, pants,
@@ -40,6 +47,12 @@ extends Resource
 @export var enchant_material_id: String = "arcane_dust"
 ## Koszt dodania jednego affixa. Przelosowanie kompletu kosztuje: ten koszt * liczba affixów.
 @export var enchant_add_cost: int = 5
+## Opcje przelosowania (funkcja "enchant_options"): działają tylko przy losowaniu kompletu.
+## Mnożniki kosztu (łączą się mnożeniem).
+@export var enchant_side_cost_mult: float = 2.0
+@export var enchant_skip_tier_cost_mult: float = 1.5
+## Najniższy tier przy włączonym "skip lowest tier" (2 = wykluczony T1).
+@export var enchant_skip_tier_min: int = 2
 
 @export_group("Salvage")
 ## Jaka część łącznego kosztu przedmiotu wraca po jego rozbiciu (0.5 = 50%, zaokrąglone w dół).

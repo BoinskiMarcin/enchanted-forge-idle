@@ -36,17 +36,26 @@ static func roll_value(affix: AffixDefinition, tier: int) -> float:
 
 
 ## Zwraca nową, pełną listę affixów dla przedmiotu: [{"id", "tier", "value"}].
-static func roll_affixes(def: ItemDefinition) -> Array[Dictionary]:
+## only_kind >= 0: losuje tylko ten rodzaj, a affixy drugiego rodzaju bierze z `kept` bez zmian.
+## min_tier: najniższy dopuszczalny tier (nie niżej niż start_tier danego affixu).
+static func roll_affixes(def: ItemDefinition, only_kind: int = -1, min_tier: int = 1, kept: Array = []) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var limit := limits(def)
+	var max_tier := int(limit["max_tier"])
 	var taken: Array = []
 	for kind in [AffixDefinition.Kind.PREFIX, AffixDefinition.Kind.SUFFIX]:
+		if only_kind >= 0 and kind != only_kind:
+			for data in kept:
+				if kind_of(data) == kind:
+					result.append(data)
+					taken.append(str(data["id"]))
+			continue
 		var slots: int = limit["prefixes"] if kind == AffixDefinition.Kind.PREFIX else limit["suffixes"]
 		for i in slots:
-			var affix := _pick(candidates(def, kind, int(limit["max_tier"]), taken))
+			var affix := _pick(candidates(def, kind, max_tier, taken))
 			if affix == null:
 				break
-			var tier := rng.randi_range(affix.start_tier, int(limit["max_tier"]))
+			var tier := rng.randi_range(mini(maxi(affix.start_tier, min_tier), max_tier), max_tier)
 			taken.append(affix.id)
 			result.append({"id": affix.id, "tier": tier, "value": roll_value(affix, tier)})
 	return result
@@ -110,12 +119,12 @@ static func add_one(uid: int) -> Dictionary:
 	return entry
 
 
-## Losuje od nowa wszystkie affixy przedmiotu (stare znikają).
-static func reroll(uid: int) -> bool:
+## Losuje od nowa affixy przedmiotu (stare znikają). Opcje jak w roll_affixes.
+static func reroll(uid: int, only_kind: int = -1, min_tier: int = 1) -> bool:
 	var inst := GameState.get_item(uid)
 	if inst == null or inst.get_definition() == null:
 		return false
-	inst.affixes = roll_affixes(inst.get_definition())
+	inst.affixes = roll_affixes(inst.get_definition(), only_kind, min_tier, inst.affixes)
 	EventBus.item_changed.emit(uid)
 	return true
 

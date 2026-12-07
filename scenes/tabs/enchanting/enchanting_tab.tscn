@@ -116,11 +116,30 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="DescriptionLabel" type="Label" parent="Margin/Backing/Layout/ActionPanel/Body"]
 unique_name_in_owner = true
 layout_mode = 2
+autowrap_mode = 3
+
+[node name="OptionsBox" type="VBoxContainer" parent="Margin/Backing/Layout/ActionPanel/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SkipTierButton" type="Button" parent="Margin/Backing/Layout/ActionPanel/Body/OptionsBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ToggleButton"
+toggle_mode = true
+
+[node name="OptionsHint" type="Label" parent="Margin/Backing/Layout/ActionPanel/Body/OptionsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 
 [node name="CostRow" type="HBoxContainer" parent="Margin/Backing/Layout/ActionPanel/Body"]
