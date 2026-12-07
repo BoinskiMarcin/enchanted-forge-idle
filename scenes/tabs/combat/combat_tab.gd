@@ -116,7 +116,7 @@ func _on_level_demoted(_from_level: int, to_level: int, reason: StringName) -> v
 func _on_fight_started(info: Dictionary) -> void:
 	_demotion_note = ""
 	var monster_name := tr(info["monster_name"])
-	_monster_name_label.text = tr("%s (BOSS)") % monster_name if info["is_boss"] else monster_name
+	_monster_name_label.text = monster_name
 	# Obwódka karty informuje o roli: wróg czerwona, boss złota.
 	_monster_card.theme_type_variation = &"UnitCardBoss" if info["is_boss"] else &"UnitCardEnemy"
 	_monster_name_bar.theme_type_variation = &"UnitNameBarBoss" if info["is_boss"] else &"UnitNameBarEnemy"

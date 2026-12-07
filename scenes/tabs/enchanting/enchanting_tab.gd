@@ -9,7 +9,6 @@ const CHIP_SCENE: PackedScene = preload("res://scenes/components/resource_chip.t
 @onready var _slots_label: Label = %SlotsLabel
 @onready var _current_separator: Control = %CurrentSeparator
 @onready var _current_suffix_label: Label = %CurrentSuffixLabel
-var _ids_before: Array[String] = []
 @onready var _current_label: Label = %CurrentLabel
 @onready var _possible_title: Label = %PossibleTitle
 @onready var _possible_list: VBoxContainer = %PossibleList
@@ -19,7 +18,6 @@ var _ids_before: Array[String] = []
 @onready var _cost_row: Control = %CostRow
 @onready var _cost_chips: HBoxContainer = %CostChips
 @onready var _footer: Control = %Footer
-@onready var _result_label: Label = %ResultLabel
 @onready var _hint_label: Label = %HintLabel
 @onready var _button: Button = %EnchantButton
 @onready var _options_box: Control = %OptionsBox
@@ -44,13 +42,11 @@ func _ready() -> void:
 	EventBus.inventory_changed.connect(_refresh)
 	EventBus.item_changed.connect(func(_uid: int) -> void: _refresh())
 	EventBus.item_selected.connect(_on_item_selected)
-	EventBus.item_enchanted.connect(_on_item_enchanted)
 	_refresh()
 
 
 func _on_item_selected(uid: int) -> void:
 	_selected_uid = uid
-	_result_label.text = ""
 	_refresh()
 
 
@@ -176,46 +172,10 @@ func _rebuild_cost(inst: ItemInstance) -> void:
 
 
 func _on_button_pressed() -> void:
-	_ids_before.clear()
-	var inst := GameState.get_item(_selected_uid)
-	if inst != null:
-		for data in inst.affixes:
-			_ids_before.append(str(data["id"]))
 	EnchantingSystem.enchant(_selected_uid)
 
 
-## Dodanie pokazuje nowy affix, reroll – całą nową listę.
-func _on_item_enchanted(uid: int, rerolled: bool) -> void:
-	var inst := GameState.get_item(uid)
-	if inst == null or uid != _selected_uid:
-		return
-	if rerolled:
-		var groups := ItemStats.affix_groups(inst.affixes)
-		var parts := PackedStringArray()
-		parts.append_array(groups["prefix"])
-		if not (groups["prefix"] as PackedStringArray).is_empty() and not (groups["suffix"] as PackedStringArray).is_empty():
-			parts.append("────────")
-		parts.append_array(groups["suffix"])
-		_result_label.text = tr("Rerolled:") + "\n" + "\n".join(parts)
-	else:
-		# Nowy affix to ten, którego id nie było przed dodaniem (po sortowaniu nie musi być ostatni).
-		var added: Array = []
-		for data in inst.affixes:
-			if not _ids_before.has(str(data["id"])):
-				added.append(data)
-		_result_label.text = tr("Added:") + "\n" + "\n".join(_affix_lines(added))
-
-
 # ---------- Pomocnicze ----------
-
-func _affix_lines(affixes: Array) -> PackedStringArray:
-	var lines := PackedStringArray()
-	for data in affixes:
-		var affix := GameConfig.items.get_affix(str(data["id"]))
-		if affix != null:
-			lines.append("(T%d) %s" % [int(data["tier"]), affix.text(float(data["value"]))])
-	return lines
-
 
 func _clear_possible() -> void:
 	for child in _possible_list.get_children():
