@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PremiumConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/premium_config.gd" id="1"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/max_life.tres" id="u0"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/damage.tres" id="u1"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/armor.tres" id="u2"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/attack_speed.tres" id="u3"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/life_regen.tres" id="u4"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/block.tres" id="u5"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/dodge.tres" id="u6"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/loot.tres" id="u7"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/auto_boss.tres" id="u8"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/auto_retry.tres" id="u9"]
+[ext_resource type="Resource" path="res://data/premium/upgrades/backpack.tres" id="u10"]
+
+[resource]
+script = ExtResource("1")
+boss_reward = 10
+shop_packs = PackedInt32Array(50, 100, 500)
+upgrades = [ExtResource("u0"), ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5"), ExtResource("u6"), ExtResource("u7"), ExtResource("u8"), ExtResource("u9"), ExtResource("u10")]

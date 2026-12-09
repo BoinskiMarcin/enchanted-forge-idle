@@ -36,6 +36,8 @@ func _ready() -> void:
 	_toast.modulate.a = 0.0
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_toast)
+	EventBus.premium_coins_earned.connect(func(amount: int, _boss_level: int) -> void:
+		show_toast(tr("Boss defeated: +%d gold coins") % amount))
 
 
 func _process(delta: float) -> void:
@@ -197,6 +199,16 @@ func ask_leave(title: String, save_text: String, discard_text: String, leave: Ca
 
 
 # ---------- Komunikat ----------
+
+## Węzeł na całe okno, w którym otwieramy okna dialogowe (nad całym interfejsem).
+func dialog_host() -> Node:
+	return _layer
+
+
+## Krótki komunikat w prawym górnym rogu (też dla innych systemów, np. Premium).
+func show_toast(text: String) -> void:
+	_show_toast(text)
+
 
 func _show_toast(text: String) -> void:
 	_toast.text = text

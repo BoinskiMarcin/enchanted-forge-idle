@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PremiumUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/premium_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"auto_boss"
+display_name = "Auto Boss"
+description = "Auto progress also enters boss fights, so you no longer have to start them by hand."
+short_text = "Enters bosses automatically"
+glyph = "»"
+kind = 1
+stat = &""
+per_level = 0.0
+costs = PackedInt32Array(25)

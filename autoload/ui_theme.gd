@@ -81,6 +81,11 @@ func tab_button_theme(id: StringName) -> Theme:
 	return UiThemeBuilder.build_tab_button_theme(palette, frame_style, tab_accent)
 
 
+## Kolor akcentu danej zakładki (w trybie "One color" zawsze akcent motywu).
+func accent_of(id: StringName) -> Color:
+	return palette.accent_for(id) if per_tab_accent else palette.accent
+
+
 func _tab_accent() -> Color:
 	return palette.accent_for(_active_tab) if per_tab_accent else palette.accent
 

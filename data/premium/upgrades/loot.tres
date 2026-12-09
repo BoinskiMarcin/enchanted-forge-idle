@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PremiumUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/premium_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"loot"
+display_name = "Material Drop"
+description = "Permanently increases materials dropped by monsters. Applied after all other bonuses."
+glyph = "M"
+kind = 0
+stat = &"loot"
+per_level = 0.02
+costs = PackedInt32Array(5, 5, 5, 5, 5)

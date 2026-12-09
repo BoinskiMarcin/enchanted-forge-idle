@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PremiumUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/premium_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"backpack"
+display_name = "Bigger Backpack"
+description = "Adds a column of backpack slots on the right."
+glyph = "P"
+kind = 2
+stat = &""
+per_level = 1.0
+costs = PackedInt32Array(25, 25, 25, 25, 25)

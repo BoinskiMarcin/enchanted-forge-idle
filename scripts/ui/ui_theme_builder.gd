@@ -8,7 +8,8 @@ extends RefCounted
 ##   PanelContainer: CardPanel, InsetPanel, TranslucentPanel, ItemSlotPanel,
 ##                   SidebarPanel, TopBarPanel, BottomBarPanel,
 ##                   UnitCardPlayer/Enemy/Boss, UnitNameBarPlayer/Enemy/Boss
-##   Button:         ActionButton, PremiumButton, TabButton, SecondaryButton, SegmentButton, ToggleButton
+##   Button:         ActionButton, PremiumButton, TabButton, SecondaryButton, SegmentButton, ToggleButton,
+##                   PremiumTile (szara ramka), PremiumTileOwned (ramka w kolorze akcentu)
 ##   ProgressBar:    HpBar, EnemyBar, BossBar
 ##   Label:          TitleLabel, HeaderLabel, DimLabel, PositiveLabel, NegativeLabel, WarningLabel
 
@@ -28,6 +29,7 @@ static func build(p: UiPalette, frame: int, accent: Color) -> Theme:
 	_panels(t, p, frame)
 	_buttons(t, p, frame, accent)
 	_tabs(t, p, frame, accent)
+	_premium_tiles(t, p, frame, accent)
 	_bars(t, p, frame)
 	_scroll_and_misc(t, p, frame, accent)
 	return t
@@ -80,6 +82,27 @@ static func _tab_button(t: Theme, p: UiPalette, frame: int, accent: Color) -> vo
 	_button_colors(t, "TabButton", p.text_dim, p.text, p.text, Color(p.text_dim, 0.5))
 	t.set_constant("h_separation", "TabButton", 10)
 	t.set_constant("icon_max_width", "TabButton", 32)
+
+
+## Kafelki ulepszeń Premium: nieulepszony ma szarą ramkę, ulepszony (dowolny poziom) ramkę w akcencie.
+static func _premium_tiles(t: Theme, p: UiPalette, frame: int, accent: Color) -> void:
+	var m := Vector4(10, 8, 10, 8)
+	var sides := Vector4i(2, 2, 2, 2)
+	_variation(t, &"PremiumTile", &"Button")
+	var grey := p.border_strong.lerp(p.text_dim, 0.35)
+	_button_styles(t, "PremiumTile",
+		_box(p.panel_inset, grey, frame, {"sides": sides, "margins": m}),
+		_box(p.panel, p.text_dim, frame, {"sides": sides, "margins": m}),
+		_box(p.panel, p.text_dim, frame, {"sides": sides, "margins": m}),
+		_box(p.panel_inset, grey, frame, {"sides": sides, "margins": m}))
+	_button_colors(t, "PremiumTile", p.text, p.text, p.text, p.text_dim)
+	_variation(t, &"PremiumTileOwned", &"Button")
+	_button_styles(t, "PremiumTileOwned",
+		_box(Color(accent, 0.12).blend(Color(p.panel_inset, 0.9)), accent, frame, {"sides": sides, "margins": m}),
+		_box(Color(accent, 0.2).blend(Color(p.panel, 0.9)), accent.lightened(0.25), frame, {"sides": sides, "margins": m}),
+		_box(Color(accent, 0.2).blend(Color(p.panel, 0.9)), accent.lightened(0.25), frame, {"sides": sides, "margins": m}),
+		_box(p.panel_inset, accent, frame, {"sides": sides, "margins": m}))
+	_button_colors(t, "PremiumTileOwned", p.text, p.text, p.text, p.text_dim)
 
 
 ## Motyw z samym wariantem TabButton w innym akcencie – dla pojedynczego przycisku zakładki

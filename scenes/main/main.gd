@@ -30,9 +30,12 @@ func _ready() -> void:
 	_content.add_child(_tab_background)
 	_build_buttons()
 	_build_settings()
+	EventBus.premium_changed.connect(_update_premium_badge)
+	EventBus.active_tab_changed.connect(func(_id: StringName) -> void: _update_premium_badge())
 	UiTheme.tab_theme_changed.connect(_apply_tab_theme)
 	UiTheme.changed.connect(_apply_button_themes)
 	_apply_tab_theme()
+	_update_premium_badge()
 	var first := _first_tab_id()
 	if first != &"":
 		_open_tab(first)
@@ -75,6 +78,29 @@ func _build_buttons() -> void:
 		target.add_child(button)
 		button.set_meta("tab_id", tab.id)
 	_apply_button_themes()
+
+
+## Kropka przy przycisku Premium, gdy stać gracza na jakieś ulepszenie (a nie jest w tej zakładce).
+func _update_premium_badge() -> void:
+	var button := _find_tab_button(&"premium")
+	var definition := _find_definition(&"premium")
+	if button == null or definition == null:
+		return
+	var affordable := false
+	for entry in PremiumSystem.all():
+		var upgrade := entry as PremiumUpgrade
+		if upgrade != null and PremiumSystem.can_buy(upgrade):
+			affordable = true
+			break
+	button.text = definition.title + ("  ●" if affordable and _current_id != &"premium" else "")
+
+
+func _find_tab_button(id: StringName) -> Button:
+	for container in [_top_buttons, _bottom_buttons]:
+		for child in container.get_children():
+			if child is Button and child.has_meta("tab_id") and child.get_meta("tab_id") == id:
+				return child
+	return null
 
 
 ## Przycisk ustawień na dole paska i okno ustawień (nakładka na całą grę).

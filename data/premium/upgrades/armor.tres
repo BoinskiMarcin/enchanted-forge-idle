@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PremiumUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/premium_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"armor"
+display_name = "Armor"
+description = "Permanently increases Armor. Applied after all other bonuses."
+glyph = "A"
+kind = 0
+stat = &"armor"
+per_level = 0.02
+costs = PackedInt32Array(5, 5, 5, 5, 5)

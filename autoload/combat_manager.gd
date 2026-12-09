@@ -35,6 +35,7 @@ func _ready() -> void:
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.equipment_changed.connect(_on_equipment_changed)
 	EventBus.item_changed.connect(_on_item_changed)
+	EventBus.premium_changed.connect(_on_premium_changed)
 	_begin_fight.call_deferred()
 
 
@@ -192,7 +193,8 @@ func _on_player_died() -> void:
 		# Przegrana z bossem zawsze cofa o poziom, bez czekania na licznik śmierci.
 		EventBus.player_died.emit(consecutive_deaths)
 		EventBus.boss_failed.emit(GameState.current_level)
-		_demote(&"boss_death")
+		if not _boss_retry_enabled():
+			_demote(&"boss_death")
 		_start_pause(&"died")
 		return
 	consecutive_deaths += 1
@@ -204,7 +206,8 @@ func _on_player_died() -> void:
 
 func _on_boss_timeout() -> void:
 	EventBus.boss_failed.emit(GameState.current_level)
-	_demote(&"boss_timeout")
+	if not _boss_retry_enabled():
+		_demote(&"boss_timeout")
 	_start_pause(&"boss_timeout")
 
 
@@ -224,10 +227,16 @@ func _advance_if_auto_progress(from_level: int) -> void:
 		return
 	var cfg := GameConfig.combat
 	var next_level := from_level + 1
-	var may_enter_boss := cfg.auto_progress_enters_boss or GameState.auto_boss_unlocked
+	var may_enter_boss := cfg.auto_progress_enters_boss or PremiumSystem.has(PremiumSystem.AUTO_BOSS)
 	if LevelScaling.is_boss_level(next_level, cfg) and not may_enter_boss:
 		return # gracz musi wejść do bossa świadomie (przycisk w UI)
 	_set_level_internal(next_level)
+
+
+## Ulepszenie Premium "Boss Retry": przy włączonym auto-progresie przegrany boss nie cofa
+## o poziom – po przerwie walka z nim startuje od nowa.
+func _boss_retry_enabled() -> bool:
+	return GameState.auto_progress and PremiumSystem.has(PremiumSystem.AUTO_RETRY)
 
 
 func _demote(reason: StringName) -> void:
@@ -267,6 +276,15 @@ func _on_equipment_changed() -> void:
 ## na żywo, bez resetu walki. Następny atak (gracza lub potwora) ma już nowe wartości.
 func _on_item_changed(uid: int) -> void:
 	if player == null or monster == null or not GameState.equipment.values().has(uid):
+		return
+	player.update_stats(StatCalculator.player_stats(GameConfig.combat))
+	EventBus.player_stats_changed.emit(_build_info())
+	EventBus.hp_changed.emit(true, player.hp, player.max_hp)
+
+
+## Zakup w Premium: statystyki odświeżają się na żywo, bez resetu walki.
+func _on_premium_changed() -> void:
+	if player == null or monster == null:
 		return
 	player.update_stats(StatCalculator.player_stats(GameConfig.combat))
 	EventBus.player_stats_changed.emit(_build_info())

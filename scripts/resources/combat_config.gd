@@ -30,7 +30,7 @@ extends Resource
 @export var boss_loot_factor: float = 5.0
 @export var boss_time_limit: float = 30.0
 ## Czy auto-progress sam wchodzi do bossa. Przyszłe ulepszenie może to zmienić
-## (GameState.auto_boss_unlocked).
+## (ulepszenie Premium "auto_boss").
 @export var auto_progress_enters_boss: bool = false
 
 @export_group("Przebieg walki")

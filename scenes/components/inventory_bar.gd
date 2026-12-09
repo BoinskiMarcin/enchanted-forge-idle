@@ -32,6 +32,7 @@ func _ready() -> void:
 	EventBus.inventory_changed.connect(_refresh_all)
 	EventBus.item_changed.connect(func(_uid: int) -> void: _refresh_all())
 	EventBus.inventory_notice.connect(_show_notice)
+	EventBus.backpack_resized.connect(_rebuild_backpack)
 	_notice_label.text = ""
 	_refresh_all()
 
@@ -56,11 +57,21 @@ func _build_equipment() -> void:
 
 
 func _build_backpack() -> void:
-	_backpack_grid.columns = GameConfig.items.backpack_columns
-	for i in GameConfig.items.backpack_capacity():
+	_backpack_grid.columns = GameState.backpack_columns()
+	for i in GameState.backpack.size():
 		var slot := _make_slot(InventorySystem.ref_backpack(i))
 		_backpack_grid.add_child(slot)
 		_backpack_slots.append(slot)
+
+
+## Plecak urósł (kolumny z Premium): siatka budowana od nowa, przedmioty zostają na miejscu.
+func _rebuild_backpack() -> void:
+	for slot in _backpack_slots:
+		_backpack_grid.remove_child(slot)
+		slot.queue_free()
+	_backpack_slots.clear()
+	_build_backpack()
+	_refresh_all()
 
 
 func _make_slot(slot_ref: Dictionary) -> Control:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PremiumUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/premium_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"auto_retry"
+display_name = "Boss Retry"
+description = "With Auto progress on, a lost boss fight does not send you back a level: you try the boss again after the pause."
+short_text = "Retries a lost boss"
+glyph = "R"
+kind = 1
+stat = &""
+per_level = 0.0
+costs = PackedInt32Array(25)

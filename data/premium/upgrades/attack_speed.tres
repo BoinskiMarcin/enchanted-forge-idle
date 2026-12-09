@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PremiumUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/premium_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"attack_speed"
+display_name = "Attack Speed"
+description = "Permanently increases Attack Speed. Applied after all other bonuses."
+glyph = "S"
+kind = 0
+stat = &"attack_speed"
+per_level = 0.01
+costs = PackedInt32Array(5, 5, 5, 5, 5)

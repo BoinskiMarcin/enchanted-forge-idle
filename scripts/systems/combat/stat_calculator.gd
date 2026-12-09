@@ -46,4 +46,6 @@ static func player_stats(cfg: CombatConfig) -> Dictionary:
 		stats[key] = float(stats.get(key, 0.0)) + float(added[key])
 	for key in increased:
 		stats[key] = float(stats.get(key, 0.0)) * (1.0 + float(increased[key]))
+	# Na samym końcu: trwałe bonusy Premium (zawsze realnie tyle %, ile pokazuje kafelek).
+	PremiumSystem.apply_final(stats)
 	return stats

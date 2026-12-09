@@ -6,8 +6,10 @@ extends Node
 var current_level: int = 1
 var highest_unlocked_level: int = 1
 var auto_progress: bool = true
-## Przyszłe ulepszenie: auto-progress sam wchodzi do bossa.
-var auto_boss_unlocked: bool = false
+
+# --- Premium (złote monety i poziomy ulepszeń; ulepszenia: PremiumSystem) ---
+var premium_coins: int = 0
+var premium_levels: Dictionary = {} ## id ulepszenia (String) -> poziom (int)
 
 # --- Zasoby (waluta = materiały z potworów) ---
 var materials: Dictionary = {} ## id (String) -> ilość (int)
@@ -39,7 +41,7 @@ var play_time_sec: float = 0.0
 
 
 func _ready() -> void:
-	backpack.resize(GameConfig.items.backpack_capacity())
+	backpack.resize(backpack_capacity())
 	backpack.fill(0)
 
 
@@ -57,8 +59,74 @@ func set_level(level: int) -> void:
 func unlock_level(level: int) -> void:
 	if level <= highest_unlocked_level:
 		return
+	var previous := highest_unlocked_level
 	highest_unlocked_level = level
 	EventBus.highest_level_unlocked.emit(level)
+	_reward_bosses(previous, level)
+
+
+## Ile bossów leży na poziomach [from_level, to_level) (boss = poziom podzielny przez levels_per_zone).
+func boss_count_between(from_level: int, to_level: int) -> int:
+	var per_zone := maxi(GameConfig.combat.levels_per_zone, 1)
+	return maxi((to_level - 1) / per_zone - (from_level - 1) / per_zone, 0)
+
+
+## Złote monety za pierwsze pokonanie bossa: nagradzamy tylko wtedy, gdy najwyższy odblokowany
+## poziom rośnie ponad poziom bossa, więc cofnięcie się i ponowne zabicie nie daje monet.
+func _reward_bosses(from_level: int, to_level: int) -> void:
+	var count := boss_count_between(from_level, to_level)
+	if count <= 0:
+		return
+	var per_zone := maxi(GameConfig.combat.levels_per_zone, 1)
+	var last_boss_level := ((to_level - 1) / per_zone) * per_zone
+	var amount := count * GameConfig.premium.boss_reward
+	premium_coins += amount
+	EventBus.premium_coins_earned.emit(amount, last_boss_level)
+	EventBus.premium_changed.emit()
+
+
+func add_coins(amount: int) -> void:
+	if amount <= 0:
+		return
+	premium_coins += amount
+	EventBus.premium_changed.emit()
+
+
+## Liczba kolumn plecaka: baza z konfiguracji + kolumny z Premium.
+func backpack_columns() -> int:
+	var extra := 0
+	var def := PremiumSystem.get_upgrade(&"backpack")
+	if def != null:
+		extra = int(round(float(premium_level(&"backpack")) * def.per_level))
+	return GameConfig.items.backpack_columns + extra
+
+
+func backpack_capacity() -> int:
+	return backpack_columns() * GameConfig.items.backpack_rows
+
+
+func premium_level(id: StringName) -> int:
+	return int(premium_levels.get(str(id), 0))
+
+
+## Dopasowuje tablicę plecaka do liczby kolumn: sloty zostają w tych samych wierszach i
+## kolumnach (nowa kolumna pojawia się po prawej), więc przedmioty nie "przeskakują".
+func refit_backpack() -> void:
+	var rows := GameConfig.items.backpack_rows
+	var old_columns := maxi(backpack.size() / rows, 1)
+	var new_columns := backpack_columns()
+	if old_columns == new_columns:
+		return
+	var fitted: Array = []
+	fitted.resize(new_columns * rows)
+	fitted.fill(0)
+	for i in backpack.size():
+		var row := i / old_columns
+		var column := i % old_columns
+		if column < new_columns:
+			fitted[row * new_columns + column] = backpack[i]
+	backpack = fitted
+	EventBus.backpack_resized.emit()
 
 
 func set_auto_progress(enabled: bool) -> void:
@@ -165,7 +233,8 @@ func reset() -> void:
 	current_level = 1
 	highest_unlocked_level = 1
 	auto_progress = true
-	auto_boss_unlocked = false
+	premium_coins = 0
+	premium_levels = {}
 	play_time_sec = 0.0
 	materials = {}
 	unlocked_schematics = {}
@@ -182,7 +251,7 @@ func reset() -> void:
 	equipment = {}
 	ring_swap_index = 0
 	backpack = []
-	backpack.resize(GameConfig.items.backpack_capacity())
+	backpack.resize(backpack_capacity())
 	backpack.fill(0)
 
 
@@ -194,7 +263,7 @@ func to_save_data() -> Dictionary:
 		"current_level": current_level,
 		"highest_unlocked_level": highest_unlocked_level,
 		"auto_progress": auto_progress,
-		"auto_boss_unlocked": auto_boss_unlocked,
+		"premium": {"coins": premium_coins, "levels": premium_levels.duplicate()},
 		"play_time_sec": play_time_sec,
 		"materials": materials.duplicate(),
 		"unlocked_schematics": unlocked_schematics.keys(),
@@ -217,7 +286,7 @@ func apply_save_data(data: Dictionary) -> PackedStringArray:
 	current_level = clampi(int(data.get("current_level", 1)), 1, highest_unlocked_level)
 	_sync_feature_unlocks()
 	auto_progress = bool(data.get("auto_progress", true))
-	auto_boss_unlocked = bool(data.get("auto_boss_unlocked", false))
+	_apply_premium_data(data, warnings)
 	play_time_sec = maxf(float(data.get("play_time_sec", 0.0)), 0.0)
 	ring_swap_index = maxi(int(data.get("ring_swap_index", 0)), 0)
 
@@ -264,13 +333,19 @@ func apply_save_data(data: Dictionary) -> PackedStringArray:
 			placed[uid] = true
 	var overflow: Array = []
 	var saved_backpack: Array = data.get("backpack", [])
+	# Zapisany plecak mógł mieć inną liczbę kolumn (Premium): przenosimy sloty wiersz po wierszu.
+	var rows := GameConfig.items.backpack_rows
+	var saved_columns := saved_backpack.size() / rows if saved_backpack.size() % rows == 0 and not saved_backpack.is_empty() \
+		else GameConfig.items.backpack_columns
+	var columns := backpack_columns()
 	for i in saved_backpack.size():
 		var uid := int(saved_backpack[i])
 		if uid == 0 or not items.has(uid) or placed.has(uid):
 			continue
 		placed[uid] = true
-		if i < backpack.size():
-			backpack[i] = uid
+		var target := (i / saved_columns) * columns + (i % saved_columns)
+		if i % saved_columns < columns and target < backpack.size():
+			backpack[target] = uid
 		else:
 			overflow.append(uid)
 	for uid in overflow:
@@ -289,6 +364,31 @@ func apply_save_data(data: Dictionary) -> PackedStringArray:
 	ui_forge_tab = clampi(int(ui.get("forge_tab", 0)), 0, 2)
 	ui_forge_material = str(ui.get("forge_material", ""))
 	return warnings
+
+
+## Monety i poziomy Premium. Stary zapis (bez sekcji "premium") dostaje monety za bossów,
+## których gracz już pokonał (najwyższy odblokowany poziom), żeby nic nie przepadło.
+func _apply_premium_data(data: Dictionary, warnings: PackedStringArray) -> void:
+	if not data.has("premium") or typeof(data["premium"]) != TYPE_DICTIONARY:
+		premium_coins = boss_count_between(1, highest_unlocked_level) * GameConfig.premium.boss_reward
+		return
+	var premium: Dictionary = data["premium"]
+	premium_coins = maxi(int(premium.get("coins", 0)), 0)
+	var saved_levels = premium.get("levels", {})
+	if typeof(saved_levels) != TYPE_DICTIONARY:
+		return
+	for id in saved_levels:
+		var def := PremiumSystem.get_upgrade(StringName(str(id)))
+		if def == null:
+			warnings.append("Unknown premium upgrade '%s' dropped." % id)
+			continue
+		var level := clampi(int(saved_levels[id]), 0, def.max_level())
+		if level > 0:
+			premium_levels[str(id)] = level
+	# Plecak z poziomem Premium ma więcej kolumn niż ten z reset().
+	backpack = []
+	backpack.resize(backpack_capacity())
+	backpack.fill(0)
 
 
 ## Usuwa nieznane affixy i przycina wartości do aktualnych widełek tieru.

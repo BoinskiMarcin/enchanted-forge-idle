@@ -44,6 +44,15 @@ signal schematic_unlocked(id: String)
 signal feature_unlocked(id: String)
 ## Gracz zmienił opcje craftingu (wzmocnienia ulepszania / opcje enchantingu).
 signal craft_options_changed
+## Zmiana stanu Premium (monety albo poziomy ulepszeń).
+@warning_ignore("unused_signal")
+signal premium_changed
+## Gracz dostał monety za pierwszego bossa: amount, poziom bossa.
+@warning_ignore("unused_signal")
+signal premium_coins_earned(amount: int, boss_level: int)
+## Plecak zmienił rozmiar (kolumny Premium) – pasek ekwipunku buduje siatkę od nowa.
+@warning_ignore("unused_signal")
+signal backpack_resized
 
 # --- Ekwipunek ---
 ## Zmienił się zestaw ZAŁOŻONYCH przedmiotów. Walka resetuje się po tym sygnale.
