@@ -194,7 +194,6 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 14
 text = "Damage 5"
-clip_text = true
 
 [node name="Middle" type="VBoxContainer" parent="Margin/Layout/ArenaPanel/Arena"]
 custom_minimum_size = Vector2(160, 0)
@@ -247,7 +246,6 @@ size_flags_vertical = 4
 theme_override_font_sizes/font_size = 14
 text = "Damage 2"
 horizontal_alignment = 2
-clip_text = true
 
 [node name="MonsterPanel" type="PanelContainer" parent="Margin/Layout/ArenaPanel/Arena/MonsterGroup"]
 unique_name_in_owner = true

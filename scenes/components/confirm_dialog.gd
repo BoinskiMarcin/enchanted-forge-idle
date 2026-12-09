@@ -4,6 +4,7 @@ extends Control
 ##   ConfirmDialog.ask(host, "Title", "Message", [
 ##       {"text": "Yes", "style": &"ActionButton", "action": func(): ...},
 ##       {"text": "Cancel", "cancel": true}])
+## Opcjonalnie: "row" (numer wiersza przycisków, domyślnie 0) i "height" (wysokość przycisku, domyślnie 40).
 ## Opcja z "cancel": true jest też wywoływana klawiszem Esc. Kliknięcie w tło niczego nie robi.
 
 var _cancel_action: Callable = Callable()
@@ -43,14 +44,18 @@ func _build(title_text: String, message: String, options: Array) -> void:
 	body.text = message
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(body)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	box.add_child(row)
+	var rows: Dictionary = {}
 	for option in options:
+		var row_index: int = option.get("row", 0)
+		if not rows.has(row_index):
+			var new_row := HBoxContainer.new()
+			new_row.add_theme_constant_override("separation", 8)
+			rows[row_index] = new_row
+		var row: HBoxContainer = rows[row_index]
 		var button := Button.new()
 		button.text = option.get("text", "")
 		button.theme_type_variation = option.get("style", &"SecondaryButton")
-		button.custom_minimum_size = Vector2(0, 40)
+		button.custom_minimum_size = Vector2(0, option.get("height", 40))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var action: Callable = option.get("action", Callable())
 		button.pressed.connect(func() -> void:
@@ -61,6 +66,10 @@ func _build(title_text: String, message: String, options: Array) -> void:
 		if option.get("cancel", false):
 			_has_cancel = true
 			_cancel_action = action
+	var row_keys := rows.keys()
+	row_keys.sort()
+	for key in row_keys:
+		box.add_child(rows[key])
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

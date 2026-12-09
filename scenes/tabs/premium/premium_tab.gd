@@ -224,9 +224,9 @@ func _show_notice(text: String) -> void:
 func _open_shop() -> void:
 	var options: Array = []
 	for amount in GameConfig.premium.shop_packs:
-		options.append({"text": tr("+%d coins") % amount, "style": &"ActionButton", "action": func() -> void:
+		options.append({"text": tr("+%d coins") % amount, "style": &"ActionButton", "height": 96, "row": 0, "action": func() -> void:
 			GameState.add_coins(amount)
 			SaveManager.show_toast(tr("+%d gold coins") % amount)})
-	options.append({"text": tr("Close"), "cancel": true})
+	options.append({"text": tr("Close"), "row": 1, "cancel": true})
 	ConfirmDialog.ask(SaveManager.dialog_host(), tr("Buy coins"),
 		tr("Demo shop: pick a pack and the coins are added right away."), options)
