@@ -53,13 +53,13 @@ backpack_columns = 10
 backpack_rows = 4
 craft_base_costs = {
 "sword": 30,
-"shield": 25,
-"helmet": 20,
-"armor": 40,
-"pants": 30,
-"boots": 20,
-"amulet": 45,
-"ring": 35
+"shield": 30,
+"helmet": 24,
+"armor": 48,
+"pants": 36,
+"boots": 24,
+"amulet": 18,
+"ring": 12
 }
 max_upgrade_level = 10
 upgrade_bonus_per_level = 0.1

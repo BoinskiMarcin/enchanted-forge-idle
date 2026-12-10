@@ -14,17 +14,19 @@ extends Resource
 @export var player_placeholder_color: Color = Color(0.3, 0.5, 0.85)
 
 @export_group("Potwory (bazowe statystyki na poziomie 1, wspólne dla wszystkich)")
-@export var monster_base_hp: float = 20.0
-@export var monster_base_damage: float = 2.0
+@export var monster_base_hp: float = 40.0
+@export var monster_base_damage: float = 5.0
 @export var monster_base_attack_speed: float = 1.0 ## ataków na sekundę
 
 @export_group("Skalowanie poziomów: mnożnik^(poziom-1)")
-@export var hp_multiplier: float = 1.08
-@export var damage_multiplier: float = 1.06
-@export var loot_multiplier: float = 1.08
+@export var hp_multiplier: float = 1.04
+@export var damage_multiplier: float = 1.027
+@export var loot_multiplier: float = 1.045
 
 @export_group("Strefy i bossowie")
 @export var levels_per_zone: int = 10 ## boss = poziom podzielny przez tę liczbę
+## Ile potworów trzeba zabić, by ukończyć zwykły poziom (boss: zawsze jedno zabicie).
+@export var kills_per_level: int = 5
 @export var boss_hp_factor: float = 5.0
 @export var boss_damage_factor: float = 1.5
 @export var boss_loot_factor: float = 5.0

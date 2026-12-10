@@ -7,6 +7,9 @@ extends Node
 signal level_changed(level: int)
 @warning_ignore("unused_signal")
 signal highest_level_unlocked(level: int)
+## kills = zabójstwa na bieżącym poziomie, needed = ile trzeba do ukończenia poziomu.
+@warning_ignore("unused_signal")
+signal kills_changed(kills: int, needed: int)
 @warning_ignore("unused_signal")
 signal level_demoted(from_level: int, to_level: int, reason: StringName)
 @warning_ignore("unused_signal")

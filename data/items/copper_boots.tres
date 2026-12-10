@@ -11,6 +11,6 @@ type = "boots"
 icon = ExtResource("1_oj6yd")
 placeholder_color = Color(0.7, 0.42, 0.28, 1)
 stats = {
-"armor": 3.0
+"armor": 9.0
 }
 unscaled_stats = null

@@ -26,6 +26,8 @@ var consecutive_deaths: int = 0:
 		consecutive_deaths = value
 		EventBus.deaths_changed.emit(value, GameConfig.combat.deaths_before_demotion)
 
+## Zabójstwa na bieżącym poziomie (nie jest zapisywane, zeruje się przy zmianie poziomu).
+var kills_on_level: int = 0
 var _pause_left: float = 0.0
 var _last_pause_reason: StringName = &""
 var _internal_level_change: bool = false
@@ -55,6 +57,7 @@ func _process(delta: float) -> void:
 func restart_session() -> void:
 	player = null
 	consecutive_deaths = 0
+	kills_on_level = 0
 	set_process(true)
 	_begin_fight()
 
@@ -171,20 +174,35 @@ func _on_monster_killed() -> void:
 	for id in loot:
 		GameState.add_material(id, loot[id])
 
-	# Schematy gwarantowane za zabicie potwora na danym poziomie.
+	EventBus.monster_killed.emit(level, loot)
+
+	kills_on_level += 1
+	if kills_on_level >= kills_needed(level):
+		_complete_level(level)
+	else:
+		EventBus.kills_changed.emit(kills_on_level, kills_needed(level))
+	_start_pause(&"killed")
+
+
+## Ile zabójstw kończy poziom: boss = jedno, zwykły poziom = kills_per_level.
+func kills_needed(level: int) -> int:
+	var cfg := GameConfig.combat
+	return 1 if LevelScaling.is_boss_level(level, cfg) else maxi(cfg.kills_per_level, 1)
+
+
+## Poziom ukończony: odblokowania (schematy, funkcje), następny poziom i ewentualny awans.
+func _complete_level(level: int) -> void:
+	var cfg := GameConfig.combat
 	if cfg.schematic_unlocks.has(level):
 		for schematic_id in cfg.schematic_unlocks[level]:
 			GameState.unlock_schematic(str(schematic_id))
-	# Funkcje (np. ulepszanie) też odblokowuje zabicie potwora na danym poziomie.
 	if cfg.feature_unlocks.has(level):
 		for feature_id in cfg.feature_unlocks[level]:
 			GameState.unlock_feature(str(feature_id))
-
-	EventBus.monster_killed.emit(level, loot)
-
 	GameState.unlock_level(level + 1)
+	kills_on_level = 0
 	_advance_if_auto_progress(level)
-	_start_pause(&"killed")
+	EventBus.kills_changed.emit(kills_on_level, kills_needed(GameState.current_level))
 
 
 func _on_player_died() -> void:
@@ -248,6 +266,11 @@ func _demote(reason: StringName) -> void:
 	EventBus.level_demoted.emit(from_level, from_level - 1, reason)
 
 
+func _reset_kills() -> void:
+	kills_on_level = 0
+	EventBus.kills_changed.emit(0, kills_needed(GameState.current_level))
+
+
 ## Zmiana poziomu zainicjowana przez samą walkę – bez natychmiastowego resetu,
 ## bo nowa walka i tak ruszy po przerwie.
 func _set_level_internal(level: int) -> void:
@@ -255,6 +278,7 @@ func _set_level_internal(level: int) -> void:
 	GameState.set_level(level)
 	_internal_level_change = false
 	consecutive_deaths = 0
+	_reset_kills()
 
 
 # ---------- Reakcje na zdarzenia z zewnątrz ----------
@@ -264,6 +288,7 @@ func _on_level_changed(_level: int) -> void:
 	if _internal_level_change:
 		return
 	consecutive_deaths = 0
+	_reset_kills()
 	_begin_fight()
 
 

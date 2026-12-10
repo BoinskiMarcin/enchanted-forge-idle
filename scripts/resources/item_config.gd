@@ -35,7 +35,7 @@ extends Resource
 @export var boost_chance_cost_mult: float = 1.5
 ## Ochrona przed downgrade: szansa na obniżenie poziomu mnożona przez ten czynnik (0.5 = połowa).
 @export var boost_downgrade_factor: float = 0.5
-@export var boost_downgrade_cost_mult: float = 1.5
+@export var boost_downgrade_cost_mult: float = 1.25
 
 @export_group("Puste sloty")
 ## Podpowiedź w pustym slocie założonym: typ przedmiotu (sword, shield, helmet, armor, pants,

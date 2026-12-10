@@ -12,6 +12,6 @@ material_id = "iron_ore"
 icon = ExtResource("2")
 placeholder_color = Color(0.64, 0.69, 0.77, 1)
 stats = {
-"armor": 6.0
+"armor": 18.0
 }
 unscaled_stats = null

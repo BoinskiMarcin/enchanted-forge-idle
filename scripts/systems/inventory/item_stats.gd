@@ -90,6 +90,10 @@ static func format_lines(stats: Dictionary) -> PackedStringArray:
 		lines.append("%s: %s" % [tr_key("Dodge"), _n(stats["dodge_rating"])])
 	if stats.has("max_hp"):
 		lines.append("%s: +%s" % [tr_key("Max HP"), _n(stats["max_hp"])])
+	if stats.has("max_hp_pct"):
+		lines.append("%s: +%s%%" % [tr_key("Max HP"), _n(float(stats["max_hp_pct"]) * 100.0)])
+	if stats.has("bonus_damage"):
+		lines.append("%s: +%s" % [tr_key("Damage"), _n(stats["bonus_damage"])])
 	if stats.has("hp_regen"):
 		lines.append("%s: %s/s" % [tr_key("HP regen"), _n(stats["hp_regen"])])
 	return lines

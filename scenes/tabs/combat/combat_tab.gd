@@ -51,6 +51,7 @@ func _ready() -> void:
 	EventBus.level_changed.connect(_on_level_changed)
 	EventBus.highest_level_unlocked.connect(_on_level_changed)
 	EventBus.level_demoted.connect(_on_level_demoted)
+	EventBus.kills_changed.connect(func(_k: int, _n: int) -> void: _refresh_level())
 	EventBus.fight_started.connect(_on_fight_started)
 	EventBus.hp_changed.connect(_on_hp_changed)
 	EventBus.damage_dealt.connect(_on_damage_dealt)
@@ -75,6 +76,8 @@ func _refresh_level() -> void:
 		level, LevelScaling.zone_index(level, cfg) + 1, GameState.highest_unlocked_level]
 	if is_boss:
 		text += "  ·  " + tr("BOSS")
+	else:
+		text += "  ·  " + tr("Kills %d/%d") % [CombatManager.kills_on_level, CombatManager.kills_needed(level)]
 	_level_label.text = text
 
 	_prev_button.disabled = level <= 1

@@ -26,8 +26,8 @@ schematic_unlocks = {
 37: PackedStringArray("iron_amulet", "iron_ring")
 }
 feature_unlocks = {
-15: PackedStringArray("upgrading"),
-21: PackedStringArray("enchanting"),
+10: PackedStringArray("upgrading"),
+20: PackedStringArray("enchanting"),
 40: PackedStringArray("upgrade_boosts"),
 50: PackedStringArray("enchant_options")
 }

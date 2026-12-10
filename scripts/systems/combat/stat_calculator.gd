@@ -42,10 +42,18 @@ static func player_stats(cfg: CombatConfig) -> Dictionary:
 			var bucket := added if affix.mode == AffixDefinition.Mode.ADDED else increased
 			for key in AffixDefinition.stat_keys(affix.stat):
 				bucket[key] = float(bucket.get(key, 0.0)) + float(entry["value"])
+	# Stałe obrażenia z przedmiotów (np. pierścień) dochodzą do obrażeń już po wyborze miecza.
+	var bonus_damage := float(stats.get("bonus_damage", 0.0))
+	stats["damage_min"] = float(stats["damage_min"]) + bonus_damage
+	stats["damage_max"] = float(stats["damage_max"]) + bonus_damage
 	for key in added:
 		stats[key] = float(stats.get(key, 0.0)) + float(added[key])
 	for key in increased:
 		stats[key] = float(stats.get(key, 0.0)) * (1.0 + float(increased[key]))
+	# % życia z przedmiotów (amulet) mnoży całe życie po dodaniu flatów i affixów.
+	stats["max_hp"] = float(stats["max_hp"]) * (1.0 + float(stats.get("max_hp_pct", 0.0)))
+	stats.erase("bonus_damage")
+	stats.erase("max_hp_pct")
 	# Na samym końcu: trwałe bonusy Premium (zawsze realnie tyle %, ile pokazuje kafelek).
 	PremiumSystem.apply_final(stats)
 	return stats
