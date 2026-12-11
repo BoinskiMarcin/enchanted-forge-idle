@@ -20,7 +20,7 @@ extends Resource
 
 @export_group("Skalowanie poziomów: mnożnik^(poziom-1)")
 @export var hp_multiplier: float = 1.04
-@export var damage_multiplier: float = 1.027
+@export var damage_multiplier: float = 1.026
 @export var loot_multiplier: float = 1.045
 
 @export_group("Strefy i bossowie")

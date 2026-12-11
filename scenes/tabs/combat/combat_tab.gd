@@ -76,7 +76,7 @@ func _refresh_level() -> void:
 		level, LevelScaling.zone_index(level, cfg) + 1, GameState.highest_unlocked_level]
 	if is_boss:
 		text += "  ·  " + tr("BOSS")
-	else:
+	elif CombatManager.kills_needed(level) > 1:
 		text += "  ·  " + tr("Kills %d/%d") % [CombatManager.kills_on_level, CombatManager.kills_needed(level)]
 	_level_label.text = text
 

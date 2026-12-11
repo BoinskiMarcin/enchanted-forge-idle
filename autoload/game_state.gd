@@ -5,6 +5,9 @@ extends Node
 # --- Progresja ---
 var current_level: int = 1
 var highest_unlocked_level: int = 1
+## Postęp zabójstw na poziomie, którego jeszcze nie ukończono: poziom (int) -> zabójstwa (int).
+## Wpis istnieje tylko dla najwyższego odblokowanego poziomu; znika po jego ukończeniu.
+var level_kills: Dictionary = {}
 var auto_progress: bool = true
 
 # --- Premium (złote monety i poziomy ulepszeń; ulepszenia: PremiumSystem) ---
@@ -232,6 +235,7 @@ func get_item(uid: int) -> ItemInstance:
 func reset() -> void:
 	current_level = 1
 	highest_unlocked_level = 1
+	level_kills = {}
 	auto_progress = true
 	premium_coins = 0
 	premium_levels = {}
@@ -262,6 +266,7 @@ func to_save_data() -> Dictionary:
 	return {
 		"current_level": current_level,
 		"highest_unlocked_level": highest_unlocked_level,
+		"level_kills": {str(highest_unlocked_level): int(level_kills.get(highest_unlocked_level, 0))},
 		"auto_progress": auto_progress,
 		"premium": {"coins": premium_coins, "levels": premium_levels.duplicate()},
 		"play_time_sec": play_time_sec,
@@ -285,6 +290,12 @@ func apply_save_data(data: Dictionary) -> PackedStringArray:
 	highest_unlocked_level = maxi(int(data.get("highest_unlocked_level", 1)), 1)
 	current_level = clampi(int(data.get("current_level", 1)), 1, highest_unlocked_level)
 	_sync_feature_unlocks()
+	var saved_kills = data.get("level_kills", {})
+	if typeof(saved_kills) == TYPE_DICTIONARY and saved_kills.has(str(highest_unlocked_level)):
+		var amount := int(saved_kills[str(highest_unlocked_level)])
+		var needed := CombatManager.kills_needed(highest_unlocked_level)
+		if amount > 0 and amount < needed:
+			level_kills[highest_unlocked_level] = amount
 	auto_progress = bool(data.get("auto_progress", true))
 	_apply_premium_data(data, warnings)
 	play_time_sec = maxf(float(data.get("play_time_sec", 0.0)), 0.0)
