@@ -1,6 +1,6 @@
 class_name CoinIcon
 extends Control
-## Złota moneta rysowana w kodzie (placeholder do czasu własnej grafiki).
+## Złota moneta: grafika z PremiumConfig.coin_icon, a bez niej rysowana w kodzie.
 
 const FILL := Color("E8B923")
 const RIM := Color("9C7410")
@@ -14,6 +14,11 @@ func _init(icon_size: float = 18.0) -> void:
 
 
 func _draw() -> void:
+	var texture: Texture2D = GameConfig.premium.coin_icon if GameConfig.premium != null else null
+	if texture != null:
+		var side := minf(size.x, size.y)
+		draw_texture_rect(texture, Rect2((size - Vector2.ONE * side) / 2.0, Vector2.ONE * side), false)
+		return
 	var center := size / 2.0
 	var radius := minf(size.x, size.y) / 2.0 - 0.5
 	draw_circle(center, radius, RIM)

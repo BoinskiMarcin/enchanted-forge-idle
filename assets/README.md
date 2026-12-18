@@ -14,6 +14,7 @@ odpowiedniego pliku `.tres`. Brak grafiki = kolorowy placeholder (nic się nie p
 | Ikona zakładki | `data/tabs/*.tres` | `icon` |
 | Tło menu głównego | `data/ui/ui_config.tres` | `menu_background` |
 | Logo menu głównego | `data/ui/ui_config.tres` | `menu_logo` |
+| Moneta premium | `data/premium/premium_config.tres` | `coin_icon` |
 
 Kolory placeholderów to pola `placeholder_color` w tych samych plikach.
 

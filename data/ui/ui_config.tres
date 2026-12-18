@@ -5,7 +5,8 @@
 [ext_resource type="Resource" path="res://data/ui/palettes/forge_ember.tres" id="2"]
 [ext_resource type="Resource" path="res://data/ui/palettes/arcane_blue.tres" id="3"]
 [ext_resource type="Resource" path="res://data/ui/palettes/slate.tres" id="4"]
-[ext_resource type="Texture2D" path="res://assets/scenes/forest.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/scenes/menu-background.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/scenes/game-name.png" id="7"]
 
 [resource]
 script = ExtResource("1")
@@ -14,6 +15,7 @@ default_palette = ExtResource("2")
 default_frame_style = 0
 default_per_tab_accent = true
 menu_background = ExtResource("6")
+menu_logo = ExtResource("7")
 menu_logo_width = 520
 menu_dim = 0.3
 menu_vignette = 0.5
